@@ -1,37 +1,4 @@
-(function() {
-  function paintDarkBlue() {
-    var st = document.createElement('style');
-    st.textContent =
-      'html, body, #allrecords, .t-records, .t-rec, .t-cover, .t-cover__carrier, .t-cover__filter {' +
-        'background-color: #090d16 !important;' +
-        'background-image: none !important;' +
-      '}' +
-      '.t-title, .t-name, .t-heading { color: #f8fafc !important; }' +
-      '.t-descr, .t-text { color: #94a3b8 !important; }';
-    document.head.appendChild(st);
 
-    var all = document.querySelectorAll('section, div, header, footer');
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.tagName === 'BUTTON' || el.tagName === 'A' || el.id === 'cert-badge' || el.id === 'cert-activate-msg') continue;
-      var bg = window.getComputedStyle(el).backgroundColor;
-      var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (m) {
-        var r = +m[1], g = +m[2], b = +m[3];
-        if (g > r + 8 && g >= b && g < 140) {
-          el.style.setProperty('background-color', '#0f172a', 'important');
-          el.style.setProperty('background-image', 'none', 'important');
-          el.style.setProperty('border-color', '#1e293b', 'important');
-        }
-      }
-      var bgImg = window.getComputedStyle(el).backgroundImage;
-      if (bgImg && bgImg !== 'none' && el.offsetHeight > 120) {
-        el.style.setProperty('background-image', 'none', 'important');
-        el.style.setProperty('background-color', '#090d16', 'important');
-      }
-    }
-  }
-  if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', paintDarkBlue);
   } else {
     paintDarkBlue();
