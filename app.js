@@ -1,3 +1,10 @@
+(function() {
+  var arInput = document.getElementById('hma-input-artist');
+  if (arInput) {
+    arInput.placeholder = 'Автор / соавторы (напр.: Музыка: И. Иванов, Слова: П. Петров)';
+  }
+})();
+
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
   if (id === 'hma-dropzone' || id === 'hma-select-btn') {
@@ -51,16 +58,55 @@ document.addEventListener('click', function(e) {
     });
   }
   if (id === 'cert-print-btn') {
-    var w = window.open('', '_blank', 'width=850,height=1050'); if (!w) return;
+    var pTrack = document.getElementById('cert-track').textContent.trim();
+    var pArtist = document.getElementById('cert-artist').textContent.trim();
+    var pId = document.getElementById('cert-id').textContent.trim();
+    var pDate = document.getElementById('cert-date').textContent.trim();
+    var pHash = hashEl.textContent.trim();
+    var w = window.open('', '_blank', 'width=880,height=1120'); if (!w) return;
     var d = w.document;
-    d.write('<html><head><title>Certificate</title><style>body{font-family:Georgia,serif;padding:30px;border:3px solid #1e293b}h1{text-align:center;border-bottom:2px solid #b45309;padding-bottom:10px}.box{background:#f8fafc;padding:16px;text-align:center;margin:16px 0;font-size:20px;font-weight:bold}.hash{background:#0f172a;color:#fbbf24;padding:12px;font-family:monospace;word-break:break-all;margin-top:16px}</style></head><body>' +
-      '<h1>Свидетельство о депонировании · HumanMadeAudio</h1>' +
-      '<div class="box">' + document.getElementById('cert-track').textContent + ' — ' + document.getElementById('cert-artist').textContent + '</div>' +
-      '<p>ID: ' + document.getElementById('cert-id').textContent + ' | UTC: ' + document.getElementById('cert-date').textContent + '</p>' +
-      '<p>Реестр: OpenTimestamps / Bitcoin Blockchain (файл доказательства: ' + document.getElementById('cert-id').textContent + '.ots)</p>' +
-      '<div class="hash">SHA-256: ' + hashEl.textContent.trim() + '</div>' +
-      '<p>Неизменность файла и приоритет авторства подтверждаются криптографически на портале OpenTimestamps.org путём сопоставления оригинала аудиофайла с файлом .ots.</p>' +
-      '</body></html>');
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Certificate ' + pId + '</title><style>' +
+      '@page{size:A4 portrait;margin:12mm}' +
+      'body{font-family:Georgia,"Times New Roman",serif;background:#fff;color:#0f172a;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.outer{border:3px solid #1e293b;padding:7px;box-sizing:border-box;min-height:268mm;display:flex;flex-direction:column}' +
+      '.inner{border:1.5px solid #b45309;padding:34px 40px;flex:1;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at top right,#fffbeb 0%,#ffffff 48%)}' +
+      '.hdr{text-align:center;border-bottom:1px solid #cbd5e1;padding-bottom:18px}' +
+      '.brand{font-family:Arial,sans-serif;font-size:11px;letter-spacing:3.5px;text-transform:uppercase;color:#b45309;font-weight:700;margin-bottom:8px}' +
+      '.ttl{font-size:27px;font-weight:700;letter-spacing:1px;color:#0f172a;margin:0 0 6px 0;text-transform:uppercase}' +
+      '.sub{font-family:Arial,sans-serif;font-size:12.5px;color:#475569;margin:0}' +
+      '.lead{font-size:14.5px;color:#334155;font-style:italic;text-align:center;margin:18px 0 14px 0;line-height:1.5}' +
+      '.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:18px 22px;text-align:center}' +
+      '.lbl{font-family:Arial,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;margin-bottom:4px}' +
+      '.tval{font-size:23px;font-weight:700;color:#0f172a;margin-bottom:14px}' +
+      '.aval{font-size:17.5px;font-weight:700;color:#1e293b;line-height:1.4}' +
+      '.tbl{width:100%;border-collapse:collapse;margin-top:18px;font-family:Arial,sans-serif}' +
+      '.tbl td{padding:9px 8px;border-bottom:1px solid #e2e8f0;font-size:13px}' +
+      '.ck{color:#64748b;width:36%;font-weight:600}' +
+      '.cv{color:#0f172a;font-weight:600}' +
+      '.hbox{margin-top:18px;background:#0f172a;color:#f8fafc;padding:15px 18px;border-radius:8px}' +
+      '.hlbl{font-family:Arial,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#fbbf24;margin-bottom:6px}' +
+      '.hval{font-family:"Courier New",monospace;font-size:12.5px;word-break:break-all;letter-spacing:0.5px;line-height:1.45}' +
+      '.ftr{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #cbd5e1;padding-top:16px;margin-top:20px;font-family:Arial,sans-serif}' +
+      '.note{font-size:10.5px;color:#475569;max-width:68%;line-height:1.5}' +
+      '.seal{width:96px;height:96px;border:2px solid #b45309;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b45309;font-weight:700;font-size:10px;letter-spacing:1px;text-align:center;line-height:1.35;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #0f172a}' +
+    '</style></head><body><div class="outer"><div class="inner">' +
+      '<div class="hdr"><div class="brand">HumanMadeAudio · Cryptographic Registry</div><h1 class="ttl">Свидетельство о депонировании</h1><p class="sub">Certificate of Authorship &amp; Bitcoin Blockchain Timestamp</p></div>' +
+      '<div>' +
+        '<p class="lead">Настоящим удостоверяется, что криптографический отпечаток (SHA-256) указанного музыкального произведения (музыки, текста и/или фонограммы) зафиксирован в распределённом реестре блокчейна Bitcoin:</p>' +
+        '<div class="card"><div class="lbl">Название произведения / Track Title</div><div class="tval">' + pTrack + '</div><div class="lbl">Авторы и правообладатели (Музыка / Слова / Фонограмма)</div><div class="aval">' + pArtist + '</div></div>' +
+        '<table class="tbl">' +
+          '<tr><td class="ck">Регистрационный ID:</td><td class="cv">' + pId + '</td></tr>' +
+          '<tr><td class="ck">Дата и время фиксации (UTC):</td><td class="cv">' + pDate + '</td></tr>' +
+          '<tr><td class="ck">Протокол и реестр:</td><td class="cv">OpenTimestamps / Bitcoin Mainnet Blockchain</td></tr>' +
+          '<tr><td class="ck">Файл доказательства:</td><td class="cv">' + pId + '.ots (прилагается к оригиналу)</td></tr>' +
+        '</table>' +
+        '<div class="hbox"><div class="hlbl">Криптографический отпечаток оригинала (SHA-256 Fingerprint)</div><div class="hval">' + pHash + '</div></div>' +
+      '</div>' +
+      '<div class="ftr">' +
+        '<div class="note"><b>Юридическая и техническая верификация:</b><br>Неизменность файла и приоритет создания произведения подтверждаются математически через протокол OpenTimestamps (opentimestamps.org) путём сопоставления оригинального файла с квитанцией <b>' + pId + '.ots</b> и блоком сети Bitcoin.</div>' +
+        '<div class="seal">BITCOIN<br>VERIFIED<br>SHA-256</div>' +
+      '</div>' +
+    '</div></div></body></html>');
     d.close();
     setTimeout(function() { w.focus(); w.print(); }, 300);
   }
@@ -69,40 +115,3 @@ document.addEventListener('change', function(e) {
   if (e.target && e.target.id === 'hma-file-input') {
     var f1 = e.target.files[0]; if (!f1) return;
     document.getElementById('hma-result-box').style.display = 'block';
-    document.getElementById('hma-file-name').textContent = f1.name;
-    var ti = document.getElementById('hma-input-track');
-    if (ti && !ti.value) ti.value = f1.name.replace(/\.[^/.]+$/, '');
-    var rd = new FileReader();
-    rd.onload = function(ev) {
-      crypto.subtle.digest('SHA-256', ev.target.result).then(function(b) {
-        var hex = Array.from(new Uint8Array(b)).map(function(x) { return x.toString(16).padStart(2, '0'); }).join('');
-        document.getElementById('hma-file-meta').textContent = (f1.size / 1048576).toFixed(2) + ' МБ';
-        document.getElementById('hma-hash-output').textContent = hex;
-      });
-    };
-    rd.readAsArrayBuffer(f1);
-  }
-  if (e.target && e.target.id === 'verify-file-input') {
-    var f2 = e.target.files[0];
-    var hashEl = document.getElementById('cert-hash');
-    var statusEl = document.getElementById('verify-status');
-    if (!f2 || !hashEl || !statusEl) return;
-    statusEl.style.display = 'block';
-    statusEl.style.background = '#1f2937';
-    statusEl.style.color = '#e5e7eb';
-    statusEl.textContent = 'Проверяем ' + f2.name + '...';
-    var rd2 = new FileReader();
-    rd2.onload = function(ev) {
-      crypto.subtle.digest('SHA-256', ev.target.result).then(function(buf) {
-        var hex = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
-        var ok = (hex === hashEl.textContent.toLowerCase().trim());
-        statusEl.style.background = ok ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
-        statusEl.style.border = ok ? '1px solid #10b981' : '1px solid #ef4444';
-        statusEl.style.color = ok ? '#34d399' : '#f87171';
-        statusEl.textContent = ok ? '✅ СОВПАДЕНИЕ ПОДТВЕРЖДЕНО! Файл «' + f2.name + '» соответствует сертификату.' : '❌ НЕ СОВПАДАЕТ.';
-      });
-    };
-    rd2.readAsArrayBuffer(f2);
-  }
-});
-
