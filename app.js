@@ -1,3 +1,15 @@
+(function() {
+  var st = document.createElement('style');
+  st.textContent =
+    'html, body, #allrecords, #allrecords .t-rec, #allrecords .t-cover__filter {' +
+      'background-color: #0f172a !important;' +
+    '}' +
+    '#allrecords .t-card__col, #allrecords .t-item, #allrecords [class*="t508"], #allrecords [class*="t490"] {' +
+      'background-color: #162238 !important;' +
+      'border-color: #263552 !important;' +
+    '}';
+  document.head.appendChild(st);
+})();
 
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
