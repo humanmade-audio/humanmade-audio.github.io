@@ -1,10 +1,12 @@
 (function() {
   var st = document.createElement('style');
   st.textContent =
-    'body, .t-records, .t-rec, .t-cover__filter { background-color: #090d16 !important; }' +
+    'html, body, #allrecords, .t-records, .t-rec, .t-cover, .t-cover__carrier, .t-cover__filter, section, [style*="#022"], [style*="#032"], [style*="#042"], [style*="#052"], [style*="#062"], [style*="#063"], [style*="#064"], [style*="rgb(2,"], [style*="rgb(5,"], [style*="rgb(6,"] {' +
+      'background-color: #090d16 !important;' +
+      'background-image: none !important;' +
+    '}' +
     '.t-title, .t-name, .t-heading { color: #f8fafc !important; }' +
-    '.t-descr, .t-text { color: #94a3b8 !important; }' +
-    '.t-card__col, .t508__col, .t490__col, .t843__col { background-color: #0f172a !important; border: 1px solid #1e293b !important; border-radius: 14px !important; padding: 24px !important; }';
+    '.t-descr, .t-text { color: #94a3b8 !important; }';
   document.head.appendChild(st);
 })();
 (function() {
