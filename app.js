@@ -1,4 +1,13 @@
 (function() {
+  var st = document.createElement('style');
+  st.textContent =
+    'body, .t-records, .t-rec, .t-cover__filter { background-color: #090d16 !important; }' +
+    '.t-title, .t-name, .t-heading { color: #f8fafc !important; }' +
+    '.t-descr, .t-text { color: #94a3b8 !important; }' +
+    '.t-card__col, .t508__col, .t490__col, .t843__col { background-color: #0f172a !important; border: 1px solid #1e293b !important; border-radius: 14px !important; padding: 24px !important; }';
+  document.head.appendChild(st);
+})();
+(function() {
   var ar = document.getElementById('hma-input-artist');
   if (ar) ar.placeholder = 'Автор / соавторы (Музыка: ..., Слова: ...)';
   var uci = document.getElementById('cert-user-contact');
