@@ -1,34 +1,4 @@
 
-    document.addEventListener('DOMContentLoaded', paintDarkBlue);
-  } else {
-    paintDarkBlue();
-  }
-  setTimeout(paintDarkBlue, 600);
-})();
-
-
-(function() {
-  var ar = document.getElementById('hma-input-artist');
-  if (ar) ar.placeholder = 'Автор / соавторы (Музыка: ..., Слова: ...)';
-  var uci = document.getElementById('cert-user-contact');
-  if (uci && uci.parentElement && uci.parentElement.previousElementSibling) {
-    uci.parentElement.previousElementSibling.textContent = 'Укажите Email или Telegram для учёта бесплатного лимита — вы сразу получите крипто-файл .ots и печатный сертификат А4. Первые 3 трека — бесплатно.';
-  }
-  var vdz = document.getElementById('verify-dropzone');
-  if (vdz && !document.getElementById('ots-ext-link')) {
-    var box = document.createElement('div');
-    box.id = 'ots-ext-link';
-    box.style.cssText = 'margin-top:14px;text-align:center;font-size:13px;color:#94a3b8;';
-    var a = document.createElement('a');
-    a.href = 'https://opentimestamps.org';
-    a.target = '_blank';
-    a.style.cssText = 'color:#60a5fa;text-decoration:underline;';
-    a.textContent = 'Проверить квитанцию .ots и номер блока Bitcoin на OpenTimestamps.org ↗';
-    box.appendChild(a);
-    vdz.parentElement.appendChild(box);
-  }
-})();
-
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
   if (id === 'hma-dropzone' || id === 'hma-select-btn') {
