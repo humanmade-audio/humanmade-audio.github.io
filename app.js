@@ -1,15 +1,20 @@
 (function() {
   var st = document.createElement('style');
   st.textContent =
-    'html, body, #allrecords, #allrecords .t-rec, #allrecords .t-cover__filter {' +
-      'background-color: #0f172a !important;' +
+    'html, body, #allrecords, #allrecords .t-rec, #allrecords .t-cover__filter, ' +
+    '#hma-cert-section, #hma-cert-section > div, [style*="022c22"], [style*="064e3b"], [style*="042f2e"], [style*="065f46"] {' +
+      'background: #0f172a !important;' +
     '}' +
-    '#allrecords .t-card__col, #allrecords .t-item, #allrecords [class*="t508"], #allrecords [class*="t490"] {' +
-      'background-color: #162238 !important;' +
-      'border-color: #263552 !important;' +
-    '}';
+    '#allrecords .t-card__col, #allrecords .t508__col, #allrecords .t490__col, ' +
+    '#allrecords .t843__col, #allrecords .t-item, #hma-result-box {' +
+      'background: #1e293b !important;' +
+      'border-color: #334155 !important;' +
+    '}' +
+    '#allrecords .t-title, #allrecords .t-name, #allrecords .t-heading { color: #f8fafc !important; }' +
+    '#allrecords .t-descr, #allrecords .t-text { color: #cbd5e1 !important; }';
   document.head.appendChild(st);
 })();
+
 
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
