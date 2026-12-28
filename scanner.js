@@ -161,3 +161,20 @@ document.addEventListener('change', function(e) {
     r.readAsArrayBuffer(vf);
   }
 });
+(function addOtsLink() {
+  var actBtn = document.getElementById('cert-activate-btn');
+  if (actBtn && !document.getElementById('hma-ots-verify-link')) {
+    var box = document.createElement('div');
+    box.id = 'hma-ots-verify-link';
+    box.style.cssText = 'margin-top:12px;text-align:center;';
+    var a = document.createElement('a');
+    a.href = 'https://opentimestamps.' + 'org';
+    a.target = '_blank';
+    a.style.cssText = 'color:#38bdf8;font-size:13px;font-weight:600;text-decoration:underline;';
+    a.textContent = '↗ Проверить квитанцию .ots и блок в сети Bitcoin на OpenTimestamps.org';
+    box.appendChild(a);
+    actBtn.parentNode.appendChild(box);
+  } else if (!actBtn) {
+    setTimeout(addOtsLink, 300);
+  }
+})();
