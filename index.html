@@ -265,23 +265,60 @@
     </div>
   </section>
 
-  <section id="faq">
-    <h2>Частые вопросы</h2>
-    <div style="display:grid;gap:14px;margin-top:24px;">
-      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
-        <div style="font-weight:700;margin-bottom:6px;">Загружаются ли мои треки и проекты DAW на ваш сервер?</div>
-        <div style="font-size:13.5px;color:#94a3b8;">Нет. Весь анализ структуры архива, проверка Magic Bytes и расчёт SHA-256 выполняются локально в вашем браузере. На сервер передаётся только 64-значный криптографический отпечаток.</div>
-      </div>
-      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
-        <div style="font-weight:700;margin-bottom:6px;">Почему нельзя загрузить просто готовый MP3 или WAV?</div>
-        <div style="font-size:13.5px;color:#94a3b8;">Одиночный аудиофайл может быть сгенерирован нейросетью за 10 секунд. Сканер допускает только исходники: файлы проектов DAW (.flp, .als, .logicx, .rpp), MIDI, стемы или авторские тексты и рукописи с EXIF.</div>
-      </div>
-      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
-        <div style="font-weight:700;margin-bottom:6px;">Как проверить подлинность сертификата у дистрибьютора или в суде?</div>
-        <div style="font-size:13.5px;color:#94a3b8;">Вместе со свидетельством А4 вы скачиваете криптографический файл .ots. Он привязан к транзакции в блокчейне Bitcoin и проверяется на OpenTimestamps.org без участия нашего сайта.</div>
-      </div>
+    <section id="faq">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="badge-top" style="margin-bottom:12px;">ЧАСТЫЕ ВОПРОСЫ · FAQ</div>
+      <h2 style="margin-bottom:10px;">Правовая сила, соавторство и блокчейн</h2>
+      <p class="sub" style="margin:0 auto;">Всё, что нужно знать авторам музыки, текстов и битмейкерам перед фиксацией трека</p>
+    </div>
+    <div style="display:grid;gap:12px;">
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;" open>
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">1. Как указывать авторов, если музыку и слова написали разные люди?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">В поле «Автор / соавторы» перечислите роли через запятую, например: <em>«Музыка: И. Иванов, Слова: П. Петров, Исполнитель: DJ Mars»</em>. Если нужно зафиксировать распределение долей или текст отдельно от музыки, соберите в одну папку исходники (проект DAW, мастер-файл) и документ (.txt/.pdf) с указанием долей соавторов, упакуйте их в один ZIP-архив и сгенерируйте единый SHA-256 отпечаток — блокчейн защитит весь пакет целиком.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">2. Имеет ли такой сертификат и файл .ots юридическую силу в суде?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Да. Согласно ст. 1259 ГК РФ и Бернской конвенции, авторское право возникает в момент создания произведения, а в спорах ключевым доказательством является <strong>приоритет во времени</strong> (кто первым владел оригиналом файла). Криптографическая метка времени в блокчейне Bitcoin через открытый протокол OpenTimestamps математически доказывает существование конкретного файла на конкретную дату и не может быть подделана задним числом. При необходимости нотариус заверяет протокол осмотра доказательств с проверкой файла .ots на независимом портале OpenTimestamps.org.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">3. Что делать, если кто-то украдёт мой трек и выпустит его раньше?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Благодаря фиксации в блокчейне у вас на руках будет криптографическое доказательство, что оригинал трека (и исходники проекта) существовал у вас до даты чужого релиза. Вы сможете подать жалобу (DMCA / Content ID) на площадки (Spotify, Apple Music, Яндекс Музыка, VK, YouTube), приложив печатный сертификат А4, квитанцию .ots и ссылку на блок Bitcoin, а также потребовать удаления пиратского релиза и компенсации через суд.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">4. Что если я использую сэмплы со Splice или VST-плагины?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Вы можете спокойно фиксировать такие треки. Лицензия Splice и коммерческих VST-инструментов разрешает использовать их звуки в ваших оригинальных аранжировках (royalty-free). Блокчейн-фиксация закрепляет авторство на вашу <strong>итоговую композицию и фонограмму целиком</strong>, защищая её от плагиата и копирования другими артистами или нейросетями.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">5. Нужен ли мне криптокошелёк или криптовалюта?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Нет, ни криптокошелёк, ни покупка криптовалюты не требуются. Всю техническую работу по формированию криптографического дерева Меркла и отправке транзакции в сеть Bitcoin наш шлюз выполняет за вас автоматически.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">6. Какие форматы и размеры файлов поддерживаются?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Любые размеры без ограничений: проекты DAW (FLP, ALS, Logic, Cubase, Reaper, Pro Tools), ноты и тексты (PDF, TXT, MIDI), фото рукописей с EXIF и ZIP-архивы со стемами и мультитреком. Поскольку расчёт SHA-256 и аудит происходят прямо в вашем браузере, файл не загружается на сервер и обрабатывается за 1–2 секунды при любом размере.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">7. Какой срок действия у сертификата и файла .ots? Нужно ли продлевать?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Срок действия <strong>бессрочный (навсегда)</strong>. Блокчейн Bitcoin — это децентрализованный публичный реестр, который невозможно отредактировать или отключить. Даже спустя 10 или 50 лет ваша квитанция .ots и печатный сертификат останутся проверяемыми без каких-либо абонентских плат за хранение.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">8. Сколько стоит регистрация и как работают тарифы?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Первые <strong>3 трека</strong> вы можете зафиксировать в блокчейне <strong>абсолютно бесплатно</strong>, чтобы лично проверить скорость работы, скачать квитанции .ots и распечатать сертификаты А4. Далее доступны разовые пакеты фиксаций или безлимитный тариф для активных продюсеров, битмейкеров и лейблов с оплатой банковской картой или по СБП.</p>
+      </details>
+
+      <details style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;">
+        <summary style="font-weight:700;font-size:15px;cursor:pointer;color:#f8fafc;">9. Загружается ли мой трек на ваши серверы? Могут ли его украсть?</summary>
+        <p style="color:#94a3b8;font-size:14px;margin-top:10px;line-height:1.6;">Нет, ваш файл <strong>никогда не покидает ваше устройство</strong>. Вычисление цифрового отпечатка SHA-256 происходит локально внутри вашего браузера. В сеть Bitcoin отправляется только 64-значный хэш-код — из него математически невозможно восстановить ни мелодию, ни голос, ни текст песни.</p>
+      </details>
     </div>
   </section>
+
 </div>
 
 <footer style="border-top:1px solid #1e293b;padding:32px 0;margin-top:40px;text-align:center;font-size:13px;color:#64748b;">
