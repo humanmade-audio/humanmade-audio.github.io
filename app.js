@@ -8,9 +8,10 @@ function hmaSetCreateAllowed(ok) {
 }
 
 function hmaStripExt(s) {
-  var i = s.lastIndexOf('.');
-  return i > 0 ? s.substring(0, i) : s;
+  var clean = s.replace(/(\.(zip|rar|7z|flp|als|logicx|rpp|ptx|cpr|mid|midi|wav|mp3|txt|pdf))+$/i, '');
+  return clean.replace(/_/g, ' ').trim();
 }
+
 
 window.HMA_LAST_AUDIT = '';
 
