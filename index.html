@@ -187,44 +187,56 @@
     </div>
   </section>
 
-    <section id="sample-a4">
+      <section id="sample-a4">
     <h2>Официальный сертификат А4 и фиксация в блокчейне</h2>
-    <p class="sub">После аудита исходников вы получаете чистый печатный сертификат формата А4 с фирменным знаком 100% Human-Made Audio и квитанцию .ots для сети Bitcoin.</p>
+    <p class="sub">После аудита исходников вы получаете официальный бланк формата А4 с единой эмблемой Human-Made Audio и квитанцию .ots для сети Bitcoin.</p>
     <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:28px;align-items:start;">
       
-      <div id="hma-cert-section" style="background:#ffffff;color:#0f172a;border-radius:12px;padding:30px;border:3px double #1e293b;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:16px;margin-bottom:18px;gap:12px;">
-          <div>
-            <div style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;color:#34d399;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:6px;">
-              <span>🛡️ 100% HUMAN-MADE AUDIO</span>
-            </div>
-            <div style="font-size:20px;font-weight:800;letter-spacing:0.3px;">СЕРТИФИКАТ ПОДЛИННОСТИ</div>
-            <div style="font-size:11px;color:#475569;font-weight:600;">О депонировании и криптографической фиксации авторства</div>
+      <div id="hma-cert-section" style="background:#fcfbf9;color:#1e293b;border-radius:8px;padding:28px 24px;border:1px solid #cbd5e1;box-shadow:0 20px 50px rgba(0,0,0,0.65);position:relative;">
+        <div style="border:2px solid #94a3b8;outline:1px solid #cbd5e1;outline-offset:-6px;padding:22px 18px;">
+          <div style="text-align:center;border-bottom:1px solid #cbd5e1;padding-bottom:14px;margin-bottom:16px;">
+            <div style="font-size:9.5px;font-weight:800;letter-spacing:2px;color:#b45309;text-transform:uppercase;margin-bottom:4px;">HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY</div>
+            <div style="font-family:Georgia, 'Times New Roman', serif;font-size:21px;font-weight:700;color:#0f172a;letter-spacing:0.5px;">СЕРТИФИКАТ ПОДЛИННОСТИ</div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px;">Certificate of Authorship &amp; Bitcoin Blockchain Timestamp</div>
           </div>
-          <svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0;">
-            <circle cx="60" cy="60" r="55" fill="#0f172a" stroke="#10b981" stroke-width="4"/>
-            <circle cx="60" cy="60" r="46" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <path d="M44 61 L55 72 L78 48" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="60" y="23" text-anchor="middle" font-size="8" font-weight="800" fill="#fbbf24">100% HUMAN-MADE</text>
-            <text x="60" y="103" text-anchor="middle" font-size="7.5" font-weight="800" fill="#34d399">BLOCKCHAIN VERIFIED</text>
-          </svg>
-        </div>
 
-        <div style="font-size:13.5px;line-height:1.8;margin-bottom:16px;">
-          <div><strong>Регистрационный №:</strong> <span id="cert-id">HMA-2026-84920</span></div>
-          <div><strong>Произведение:</strong> <span id="cert-track">Neon Horizon (Original Mix)</span></div>
-          <div><strong>Автор / правообладатель:</strong> <span id="cert-artist">KAIRO (Иван Петров)</span></div>
-          <div><strong>Статус аудита:</strong> <span id="cert-registry" style="color:#059669;font-weight:700;">Verified Human-Made: DAW + Стем-архив</span></div>
-          <div><strong>Дата фиксации (UTC):</strong> <span id="cert-date">28 Dec 2026 12:30:00 UTC</span></div>
-        </div>
+          <div style="font-family:Georgia, 'Times New Roman', serif;font-style:italic;font-size:12.5px;color:#334155;text-align:center;line-height:1.5;margin-bottom:16px;">
+            Настоящим удостоверяется, что криптографический отпечаток (SHA-256) исходных материалов указанного произведения зафиксирован в распределённом реестре блокчейна Bitcoin:
+          </div>
 
-        <div style="background:#f1f5f9;padding:12px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all;border:1px solid #cbd5e1;margin-bottom:14px;">
-          <strong>SHA-256 отпечаток:</strong> <span id="cert-hash">8f9a4c7e2b1d6f3c8a901b4e5d6c7b8a9e0f1a2b3c4d5e6f7a8b9c0d1e2f3b1c</span>
-        </div>
+          <div style="text-align:center;margin-bottom:16px;padding:10px;background:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
+            <div style="font-size:9px;letter-spacing:1.2px;color:#64748b;text-transform:uppercase;">НАЗВАНИЕ ПРОИЗВЕДЕНИЯ / TRACK TITLE</div>
+            <div id="cert-track" style="font-family:Georgia, 'Times New Roman', serif;font-size:17px;font-weight:700;color:#0f172a;margin:2px 0 8px;">Neon Horizon (Original Mix)</div>
+            <div style="font-size:9px;letter-spacing:1.2px;color:#64748b;text-transform:uppercase;">АВТОР / ПРАВООБЛАДАТЕЛЬ</div>
+            <div id="cert-artist" style="font-family:Georgia, 'Times New Roman', serif;font-size:15px;font-weight:700;color:#0f172a;margin-top:2px;">KAIRO (Иван Петров)</div>
+          </div>
 
-        <div style="font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;display:flex;justify-content:space-between;">
-          <span>Протокол: OpenTimestamps (Bitcoin)</span>
-          <span>Статус: Бессрочный приоритет</span>
+          <div style="font-size:12px;line-height:1.8;margin-bottom:14px;color:#334155;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #e2e8f0;"><span>Регистрационный ID:</span><strong id="cert-id" style="color:#0f172a;">HMA-2026-84920</strong></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #e2e8f0;"><span>Статус аудита:</span><strong id="cert-registry" style="color:#0369a1;">Verified Human-Made · DAW + Стемы</strong></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #e2e8f0;"><span>Дата фиксации (UTC):</span><strong id="cert-date" style="color:#0f172a;">28 Dec 2026 12:30:00 UTC</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Протокол реестра:</span><strong style="color:#0f172a;">OpenTimestamps / Bitcoin Mainnet</strong></div>
+          </div>
+
+          <div style="background:#1e293b;color:#f8fafc;padding:11px 12px;border-radius:6px;font-family:monospace;font-size:10.5px;word-break:break-all;margin-bottom:14px;">
+            <div style="font-size:8.5px;color:#94a3b8;letter-spacing:0.8px;margin-bottom:3px;">КРИПТОГРАФИЧЕСКИЙ ОТПЕЧАТОК ОРИГИНАЛА (SHA-256 FINGERPRINT)</div>
+            <span id="cert-hash" style="color:#38bdf8;">8f9a4c7e2b1d6f3c8a901b4e5d6c7b8a9e0f1a2b3c4d5e6f7a8b9c0d1e2f3b1c</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px;">
+            <div style="font-size:9.5px;color:#64748b;line-height:1.4;">
+              <strong>Юридическая верификация:</strong><br>
+              Подлинность проверяется по криптографической квитанции .ots на независимом портале OpenTimestamps.org.
+            </div>
+            <svg width="76" height="76" viewBox="0 0 120 120" style="flex-shrink:0;">
+              <circle cx="60" cy="60" r="55" fill="none" stroke="#0369a1" stroke-width="3"/>
+              <circle cx="60" cy="60" r="47" fill="none" stroke="#0369a1" stroke-width="1" stroke-dasharray="3 2"/>
+              <path d="M60 34 L80 42 L80 60 C80 74 60 85 60 85 C60 85 40 74 40 60 L40 42 Z" fill="#0f172a" stroke="#0369a1" stroke-width="2.5"/>
+              <path d="M51 59 L57 65 L70 52" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="22" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a" letter-spacing="0.5">100% HUMAN-MADE</text>
+              <text x="60" y="103" text-anchor="middle" font-size="7" font-weight="800" fill="#0369a1" letter-spacing="0.4">BLOCKCHAIN VERIFIED</text>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -240,11 +252,12 @@
           </div>
         </div>
 
-        <img src="4.jpg" alt="Цифровой паспорт Verified Human-Made Audio" style="width:100%;border-radius:16px;border:1px solid #1e293b;">
+        <img src="4.jpg" alt="Цифровой паспорт Verified Human-Made Audio" style="width:100%;border-radius:16px;border:1px solid #1e293b;filter:hue-rotate(60deg) saturate(1.15);">
       </div>
 
     </div>
   </section>
+
 
 
   <section id="pricing">
