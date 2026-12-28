@@ -150,6 +150,5 @@ window.hmaInspectZipNative = async function(arrayBuf) {
     }
     offset = dataEnd;
   }
-} 
-  return files;
+ return files;
 };
