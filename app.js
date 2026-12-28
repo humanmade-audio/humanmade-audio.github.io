@@ -1,20 +1,26 @@
 (function() {
-  var st = document.createElement('style');
-  st.textContent =
-    'html, body, #allrecords, #allrecords .t-rec, #allrecords .t-cover__filter, ' +
-    '#hma-cert-section, #hma-cert-section > div, [style*="022c22"], [style*="064e3b"], [style*="042f2e"], [style*="065f46"] {' +
-      'background: #0f172a !important;' +
-    '}' +
-    '#allrecords .t-card__col, #allrecords .t508__col, #allrecords .t490__col, ' +
-    '#allrecords .t843__col, #allrecords .t-item, #hma-result-box {' +
-      'background: #1e293b !important;' +
-      'border-color: #334155 !important;' +
-    '}' +
-    '#allrecords .t-title, #allrecords .t-name, #allrecords .t-heading { color: #f8fafc !important; }' +
-    '#allrecords .t-descr, #allrecords .t-text { color: #cbd5e1 !important; }';
-  document.head.appendChild(st);
+  var ar = document.getElementById('hma-input-artist');
+  if (ar) {
+    ar.placeholder = 'Автор / соавторы (Музыка: ..., Слова: ...)';
+    if (!document.getElementById('hma-proof-type')) {
+      var sel = document.createElement('select');
+      sel.id = 'hma-proof-type';
+      sel.style.cssText = 'width:100%;margin-top:10px;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;outline:none;cursor:pointer;';
+      var opts = [
+        'Verified Human-Made: Исходники DAW + Стем-архив (.zip)',
+        'Verified Lyrics: Текст песни + черновики / демо-напевка',
+        'Standard Audio: Только готовый мастер-трек (.wav / .mp3)'
+      ];
+      for (var i = 0; i < opts.length; i++) {
+        var o = document.createElement('option');
+        o.value = opts[i];
+        o.textContent = opts[i];
+        sel.appendChild(o);
+      }
+      ar.parentNode.insertBefore(sel, ar.nextSibling);
+    }
+  }
 })();
-
 
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
@@ -29,11 +35,18 @@ document.addEventListener('click', function(e) {
     var ho = document.getElementById('hma-hash-output');
     var h = ho ? ho.textContent.trim() : ''; if (!h || h.length !== 64) return;
     var tr = document.getElementById('hma-input-track'), ar = document.getElementById('hma-input-artist');
+    var pt = document.getElementById('hma-proof-type');
+    var pType = pt ? pt.value : 'Verified Human-Made: Исходники DAW + Стем-архив (.zip)';
     document.getElementById('cert-track').textContent = (tr && tr.value.trim()) ? tr.value.trim() : 'Untitled Track';
     document.getElementById('cert-artist').textContent = (ar && ar.value.trim()) ? ar.value.trim() : 'Independent Artist';
     document.getElementById('cert-id').textContent = 'HMA-' + new Date().getUTCFullYear() + '-' + Math.floor(10000 + Math.random() * 90000);
     document.getElementById('cert-date').textContent = new Date().toUTCString().replace('GMT', 'UTC');
     document.getElementById('cert-hash').textContent = h;
+    var regEl = document.getElementById('cert-registry');
+    if (regEl) {
+      regEl.setAttribute('data-proof-type', pType);
+      regEl.textContent = 'Черновик · ' + pType;
+    }
     document.getElementById('hma-cert-section').scrollIntoView({ behavior: 'smooth' });
   }
   if (id === 'verify-dropzone' || id === 'verify-file-btn') {
@@ -68,7 +81,7 @@ document.addEventListener('click', function(e) {
         am.style.cssText = 'display:block;text-align:left;background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:10px;padding:16px;color:#e5e7eb;line-height:1.5;margin-top:14px;';
         am.innerHTML =
           '<div style="color:#34d399;font-weight:700;font-size:15px;margin-bottom:8px;">✅ Отпечаток принят сетью Bitcoin! Файл ' + cid + '.ots скачан.</div>' +
-          '<div style="font-size:13px;color:#d1d5db;margin-bottom:6px;">1. Сохраните файл .ots в одну папку с оригиналом трека (не изменяйте трек).</div>' +
+          '<div style="font-size:13px;color:#d1d5db;margin-bottom:6px;">1. Сохраните файл .ots в одну папку с оригиналом (не изменяйте файл).</div>' +
           '<div style="font-size:13px;color:#d1d5db;margin-bottom:6px;">2. Запись в блокчейн Bitcoin завершится автоматически через 1–2 часа.</div>' +
           '<div style="font-size:13px;color:#d1d5db;margin-bottom:12px;">3. Проверить квитанцию можно на сайте OpenTimestamps.org.</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
@@ -99,8 +112,7 @@ document.addEventListener('change', function(e) {
   }
   if (e.target && e.target.id === 'verify-file-input') {
     var f2 = e.target.files[0];
-    var hashEl = document.getElementById('cert-hash');
-    var statusEl = document.getElementById('verify-status');
+    var hashEl = document.getElementById('cert-hash'), statusEl = document.getElementById('verify-status');
     if (!f2 || !hashEl || !statusEl) return;
     statusEl.style.display = 'block';
     statusEl.style.background = '#1f2937';
