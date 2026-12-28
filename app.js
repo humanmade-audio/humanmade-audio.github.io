@@ -1,7 +1,3 @@
-/**
- * Human-Made Audio — 100% Autonomous Zero-Upload Scanner & Role Selector
- */
-
 var HMA_MAGIC = {
   flp:  [0x46, 0x4C, 0x68, 0x64],
   als:  [0x1F, 0x8B],
@@ -140,13 +136,20 @@ window.HMA_LAST_AUDIT = '';
     sel.id = 'hma-role-select';
     sel.style.cssText = 'width:100%;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;cursor:pointer;';
     Object.keys(hints).forEach(function(role) {
-      var opt = document.createElement('option'); opt.value = role; opt.textContent = role; sel.appendChild(opt);
+      var opt = document.createElement('option');
+      opt.value = role;
+      opt.textContent = role;
+      sel.appendChild(opt);
     });
     var hintBox = document.createElement('div');
     hintBox.style.cssText = 'margin-top:8px;padding:10px 12px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:12.5px;color:#cbd5e1;line-height:1.4;';
     hintBox.textContent = hints[sel.value];
-    sel.addEventListener('change', function() { hintBox.textContent = hints[sel.value]; });
-    wrap.appendChild(lbl); wrap.appendChild(sel); wrap.appendChild(hintBox);
+    sel.addEventListener('change', function() {
+      hintBox.textContent = hints[sel.value];
+    });
+    wrap.appendChild(lbl);
+    wrap.appendChild(sel);
+    wrap.appendChild(hintBox);
     dz.parentNode.insertBefore(wrap, dz);
   } else if (!dz) {
     setTimeout(initRoleBox, 300);
@@ -164,7 +167,10 @@ window.HMA_LAST_AUDIT = '';
       'Verified Lyrics: Текст + черновики / напевка (.zip)',
       'Verified Beatmaker: Бит + проект DAW / MIDI (.zip)'
     ].forEach(function(t) {
-      var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
+      var o = document.createElement('option');
+      o.value = t;
+      o.textContent = t;
+      sel.appendChild(o);
     });
     btn.parentNode.insertBefore(sel, btn);
     var ar = document.getElementById('hma-input-artist');
@@ -178,17 +184,24 @@ window.HMA_LAST_AUDIT = '';
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
   if (id === 'hma-dropzone' || id === 'hma-select-btn') {
-    var f = document.getElementById('hma-file-input'); if (f) f.click();
+    var f = document.getElementById('hma-file-input');
+    if (f) f.click();
   }
   if (id === 'hma-copy-btn') {
     var ho = document.getElementById('hma-hash-output');
-    if (ho) { navigator.clipboard.writeText(ho.textContent.trim()); e.target.textContent = 'Скопировано!'; }
+    if (ho) {
+      navigator.clipboard.writeText(ho.textContent.trim());
+      e.target.textContent = 'Скопировано!';
+    }
   }
   if (id === 'hma-create-cert-btn') {
     if (e.target.disabled) return;
     var ho = document.getElementById('hma-hash-output');
-    var h = ho ? ho.textContent.trim() : ''; if (!h || h.length !== 64) return;
-    var tr = document.getElementById('hma-input-track'), ar = document.getElementById('hma-input-artist'), pt = document.getElementById('hma-proof-type');
+    var h = ho ? ho.textContent.trim() : '';
+    if (!h || h.length !== 64) return;
+    var tr = document.getElementById('hma-input-track');
+    var ar = document.getElementById('hma-input-artist');
+    var pt = document.getElementById('hma-proof-type');
     var cleanTitle = (tr && tr.value.trim()) ? tr.value.trim().replace(/\.[^/.]+$/, '') : 'Untitled Track';
     document.getElementById('cert-track').textContent = cleanTitle;
     document.getElementById('cert-artist').textContent = (ar && ar.value.trim()) ? ar.value.trim() : 'Independent Artist';
@@ -202,20 +215,29 @@ document.addEventListener('click', function(e) {
     document.getElementById('hma-cert-section').scrollIntoView({ behavior: 'smooth' });
   }
   if (id === 'verify-dropzone' || id === 'verify-file-btn') {
-    var f2 = document.getElementById('verify-file-input'); if (f2) f2.click();
+    var f2 = document.getElementById('verify-file-input');
+    if (f2) f2.click();
   }
   if (id === 'cert-activate-btn') {
     var uci = document.getElementById('cert-user-contact');
-    var c = uci ? uci.value.trim() : ''; if (!c) { if (uci) uci.focus(); return; }
-    var hs = document.getElementById('cert-hash').textContent.trim(), cid = document.getElementById('cert-id').textContent.trim();
-    var btn = e.target, am = document.getElementById('cert-activate-msg');
-    btn.disabled = true; btn.textContent = 'Запись в Bitcoin...';
+    var c = uci ? uci.value.trim() : '';
+    if (!c) { if (uci) uci.focus(); return; }
+    var hs = document.getElementById('cert-hash').textContent.trim();
+    var cid = document.getElementById('cert-id').textContent.trim();
+    var btn = e.target;
+    var am = document.getElementById('cert-activate-msg');
+    btn.disabled = true;
+    btn.textContent = 'Запись в Bitcoin...';
     fetch('https://snazzy-praline-92e388.' + 'netlify.app/.netlify/functions/ots', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hash: hs, contact: c, audit: window.HMA_LAST_AUDIT })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hash: hs, contact: c, audit: window.HMA_LAST_AUDIT })
     }).then(function(r) { return r.json(); }).then(function(d) {
       if (d && d.ok && d.otsBase64) {
-        var bin = atob(d.otsBase64), bytes = new Uint8Array(bin.length);
+        var bin = atob(d.otsBase64);
+        var bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-        var a = document.createElement('a'); a.href = url; a.download = cid + '.ots'; a.click();
-        btn.style.display = 'none'; if (uci) uci.style.display = 'none';
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = cid + '.ots';
