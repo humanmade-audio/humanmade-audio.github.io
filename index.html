@@ -253,4 +253,47 @@
         <a href="https://t.me" target="_blank" class="btn btn-gold" style="width:100%;">Оформить релиз</a>
       </div>
       <div style="background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px;">
+        <div style="font-weight:700;color:#94a3b8;margin-bottom:6px;">СТУДИЯ PRO</div>
+        <div style="font-size:32px;font-weight:800;margin-bottom:14px;">1 490 ₽ <span style="font-size:14px;color:#94a3b8;font-weight:500;">/ мес</span></div>
+        <ul style="list-style:none;font-size:13.5px;color:#cbd5e1;line-height:2;margin-bottom:20px;">
+          <li>✓ До 30 регистраций в месяц</li>
+          <li>✓ Пакетная проверка альбомов и битов</li>
+          <li>✓ Приоритетная поддержка лейблов</li>
+        </ul>
+        <a href="https://t.me" target="_blank" class="btn btn-outline" style="width:100%;">Подключить Студию</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Частые вопросы</h2>
+    <div style="display:grid;gap:14px;margin-top:24px;">
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+        <div style="font-weight:700;margin-bottom:6px;">Загружаются ли мои треки и проекты DAW на ваш сервер?</div>
+        <div style="font-size:13.5px;color:#94a3b8;">Нет. Весь анализ структуры архива, проверка Magic Bytes и расчёт SHA-256 выполняются локально в вашем браузере. На сервер передаётся только 64-значный криптографический отпечаток.</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+        <div style="font-weight:700;margin-bottom:6px;">Почему нельзя загрузить просто готовый MP3 или WAV?</div>
+        <div style="font-size:13.5px;color:#94a3b8;">Одиночный аудиофайл может быть сгенерирован нейросетью за 10 секунд. Сканер допускает только исходники: файлы проектов DAW (.flp, .als, .logicx, .rpp), MIDI, стемы или авторские тексты и рукописи с EXIF.</div>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+        <div style="font-weight:700;margin-bottom:6px;">Как проверить подлинность сертификата у дистрибьютора или в суде?</div>
+        <div style="font-size:13.5px;color:#94a3b8;">Вместе со свидетельством А4 вы скачиваете криптографический файл .ots. Он привязан к транзакции в блокчейне Bitcoin и проверяется на OpenTimestamps.org без участия нашего сайта.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer style="border-top:1px solid #1e293b;padding:32px 0;margin-top:40px;text-align:center;font-size:13px;color:#64748b;">
+  <div class="wrap">
+    <div style="margin-bottom:6px;color:#94a3b8;">© 2026 Human-Made Audio · Криптографический реестр авторского права</div>
+    <div>Поддержка и заявки: @humanmade_support · support@humanmade-audio.ru</div>
+  </div>
+</footer>
+
+<script src="scanner.js"></script>
+<script src="app.js"></script>
+<script src="cert.js"></script>
+</body>
+</html>
 
