@@ -165,7 +165,8 @@ document.addEventListener('click', function(e) {
     pBtn.type = 'button';
     pBtn.style.cssText = 'width:100%;margin-top:14px;padding:12px;background:#0f172a;color:#fbbf24;border:1.5px solid #f59e0b;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;';
     pBtn.textContent = '🖨 Печать / Сохранить сертификат в PDF (А4)';
-    certSec.appendChild(pBtn);
+    certSec.parentNode.insertBefore(pBtn, certSec.nextSibling);
+
   } else if (!certSec) {
     setTimeout(addPdfBtn, 300);
   }
