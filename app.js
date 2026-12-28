@@ -8,21 +8,21 @@
 })();
 
 var HMA_MAGIC = {
-  flp:  [0x46, 0x4C, 0x68, 0x64], // FL Studio
-  als:  [0x1F, 0x8B],             // Ableton Live
-  mid:  [0x4D, 0x54, 0x68, 0x64], // MIDI
+  flp:  [0x46, 0x4C, 0x68, 0x64], // FL Studio ("FLhd")
+  als:  [0x1F, 0x8B],             // Ableton Live (GZIP)
+  mid:  [0x4D, 0x54, 0x68, 0x64], // MIDI ("MThd")
   midi: [0x4D, 0x54, 0x68, 0x64],
-  wav:  [0x52, 0x49, 0x46, 0x46], // WAV
+  wav:  [0x52, 0x49, 0x46, 0x46], // WAV ("RIFF")
   jpg:  [0xFF, 0xD8, 0xFF],       // JPEG
   jpeg: [0xFF, 0xD8, 0xFF],
   png:  [0x89, 0x50, 0x4E, 0x47], // PNG
-  pdf:  [0x25, 0x50, 0x44, 0x46]  // PDF
+  pdf:  [0x25, 0x50, 0x44, 0x46]  // PDF ("%PDF")
 };
 
 function hmaCheckMagic(u8, ext) {
   var sig = HMA_MAGIC[ext];
   if (!sig) return true;
-  if (u8.length < sig.length) return false;
+  if (!u8 || u8.length < sig.length) return false;
   for (var i = 0; i < sig.length; i++) {
     if (u8[i] !== sig[i]) return false;
   }
@@ -104,7 +104,7 @@ document.addEventListener('click', function(e) {
     var hs = document.getElementById('cert-hash').textContent.trim(), cid = document.getElementById('cert-id').textContent.trim();
     var btn = e.target, am = document.getElementById('cert-activate-msg');
     btn.disabled = true; btn.textContent = 'Запись в Bitcoin...';
-    fetch('https://snazzy-praline-92e388.' + 'netlify.app/.netlify/functions/ots', {
+    fetch('https://netlify.app', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hash: hs, contact: c, audit: window.HMA_LAST_AUDIT })
     }).then(function(r) { return r.json(); }).then(function(d) {
       if (d && d.ok && d.otsBase64) {
@@ -149,9 +149,12 @@ document.addEventListener('change', function(e) {
     var rd = new FileReader();
     rd.onload = async function(ev) {
       var arrayBuf = ev.target.result;
+      var u8Main = new Uint8Array(arrayBuf);
       var name = f1.name.toLowerCase();
+      var mainExt = name.split('.').pop();
 
-      if (name.endsWith('.zip') && window.JSZip) {
+      // Сценарий А: Загружен .zip архив
+      if (mainExt === 'zip' && window.JSZip) {
         badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#93c5fd;';
         badge.textContent = '⏳ Строгий аудит архива (сигнатуры DAW, EXIF и даты)...';
 
@@ -172,7 +175,7 @@ document.addEventListener('change', function(e) {
             var u8 = await ent.async('uint8array');
             if (!hmaCheckMagic(u8, ext)) { spoofed.push(fname); continue; }
             if (/\.(flp|als|logicx|rpp|ptx|cpr|mid|midi)$/i.test(fname) && u8.length >= 1024) hasDaw = true;
-            if (/\.(txt|docx|doc|pdf|rtf|jpg|jpeg|png)$/i.test(fname)) hasLyrics = true;
+            if (/\.(txt|docx|doc|pdf|rtf|jpg|jpeg|png)$/i.test(fname) && u8.length >= 30) hasLyrics = true;
             if ((ext === 'jpg' || ext === 'jpeg') && hmaCheckExif(u8)) hasExif = true;
           }
 
@@ -187,8 +190,3 @@ document.addEventListener('change', function(e) {
           var details = ['Файлов: ' + entries.length];
           if (hasDaw) details.push('проект DAW/MIDI');
           if (hasLyrics) details.push('текст/рукопись');
-          if (hasExif) details.push('EXIF фото');
-          if (spanHours > 0) details.push('история ' + spanHours + ' ч.');
-
-          if (hasDaw || hasLyrics) {
-            window.HMA_LAST_AUDIT = details.join(' · ');
