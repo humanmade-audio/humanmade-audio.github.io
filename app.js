@@ -1,11 +1,6 @@
-(function loadJSZip() {
-  if (!window.JSZip && !document.getElementById('hma-jszip-lib')) {
-    var s = document.createElement('script');
-    s.id = 'hma-jszip-lib';
-    s.src = 'https://cloudflare.com';
-    document.head.appendChild(s);
-  }
-})();
+/**
+ * Human-Made Audio — 100% Autonomous Zero-Upload Scanner (No External Libraries)
+ */
 
 var HMA_MAGIC = {
   flp:  [0x46, 0x4C, 0x68, 0x64], // FL Studio ("FLhd")
@@ -35,6 +30,86 @@ function hmaCheckExif(u8) {
     if (u8[i] === 0x45 && u8[i + 1] === 0x78 && u8[i + 2] === 0x69 && u8[i + 3] === 0x66) return true;
   }
   return false;
+}
+
+// Нативный разборщик ZIP-архивов (читает заголовки, размеры, даты и распаковывает начало файла через браузер)
+async function hmaInspectZipNative(arrayBuf) {
+  var view = new DataView(arrayBuf);
+  var u8Full = new Uint8Array(arrayBuf);
+  var offset = 0;
+  var files = [];
+
+  while (offset + 30 <= u8Full.length) {
+    var sig = view.getUint32(offset, true);
+    if (sig !== 0x04034b50) break; // Local file header signature (PK\x03\x04)
+
+    var method = view.getUint16(offset + 8, true);
+    var dosTime = view.getUint16(offset + 10, true);
+    var dosDate = view.getUint16(offset + 12, true);
+    var compSize = view.getUint32(offset + 18, true);
+    var uncompSize = view.getUint32(offset + 22, true);
+    var nameLen = view.getUint16(offset + 26, true);
+    var extraLen = view.getUint16(offset + 28, true);
+
+    var nameBytes = u8Full.subarray(offset + 30, offset + 30 + nameLen);
+    var rawName = new TextDecoder('utf-8', { fatal: false }).decode(nameBytes);
+    var dataStart = offset + 30 + nameLen + extraLen;
+    var dataEnd = dataStart + compSize;
+
+    if (dataEnd > u8Full.length) break;
+
+    if (!rawName.endsWith('/') && rawName.indexOf('__MACOSX') === -1) {
+      var year = ((dosDate >> 9) & 0x7f) + 1980;
+      var month = ((dosDate >> 5) & 0x0f) - 1;
+      var day = dosDate & 0x1f;
+      var hour = (dosTime >> 11) & 0x1f;
+      var min = (dosTime >> 5) & 0x3f;
+      var sec = (dosTime & 0x1f) * 2;
+      var timestamp = new Date(year, month, day, hour, min, sec).getTime();
+
+      var slice = u8Full.subarray(dataStart, dataEnd);
+      var headerBytes = null;
+
+      if (method === 0) {
+        headerBytes = slice.subarray(0, Math.min(slice.length, 65536));
+      } else if (method === 8 && typeof DecompressionStream !== 'undefined' && compSize > 0) {
+        try {
+          var ds = new DecompressionStream('deflate-raw');
+          var writer = ds.writable.getWriter();
+          writer.write(slice);
+          writer.close();
+          var reader = ds.readable.getReader();
+          var chunks = [];
+          var totalRead = 0;
+          while (totalRead < 65536) {
+            var res = await reader.read();
+            if (res.done) break;
+            chunks.push(res.value);
+            totalRead += res.value.length;
+          }
+          try { reader.cancel(); } catch (e) {}
+          var merged = new Uint8Array(totalRead);
+          var pos = 0;
+          for (var c = 0; c < chunks.length; c++) {
+            merged.set(chunks[c], pos);
+            pos += chunks[c].length;
+          }
+          headerBytes = merged;
+        } catch (e) {
+          headerBytes = new Uint8Array(0);
+        }
+      }
+
+      files.push({
+        name: rawName.split('/').pop(),
+        size: uncompSize,
+        timestamp: timestamp,
+        header: headerBytes
+      });
+    }
+    offset = dataEnd;
+  }
+  return files;
 }
 
 function hmaSetCreateAllowed(allowed) {
@@ -104,7 +179,7 @@ document.addEventListener('click', function(e) {
     var hs = document.getElementById('cert-hash').textContent.trim(), cid = document.getElementById('cert-id').textContent.trim();
     var btn = e.target, am = document.getElementById('cert-activate-msg');
     btn.disabled = true; btn.textContent = 'Запись в Bitcoin...';
-    fetch('https://netlify.app', {
+    fetch('https://snazzy-praline-92e388.' + 'netlify.app/.netlify/functions/ots', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hash: hs, contact: c, audit: window.HMA_LAST_AUDIT })
     }).then(function(r) { return r.json(); }).then(function(d) {
       if (d && d.ok && d.otsBase64) {
@@ -135,58 +210,8 @@ document.addEventListener('change', function(e) {
     var ti = document.getElementById('hma-input-track');
     if (ti && !ti.value) ti.value = f1.name.replace(/\.[^/.]+$/, '');
 
-    var badge = document.getElementById('hma-scan-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'hma-scan-badge';
-      box.appendChild(badge);
-    }
+    box.querySelectorAll('#hma-scan-badge').forEach(function(b) { b.remove(); });
+    var badge = document.createElement('div');
+    badge.id = 'hma-scan-badge';
+    box.appendChild(badge);
 
-    var sizeMb = (f1.size / 1048576).toFixed(2) + ' МБ';
-    document.getElementById('hma-file-meta').textContent = sizeMb;
-    document.getElementById('hma-hash-output').textContent = 'Проверка подлинности исходников...';
-
-    var rd = new FileReader();
-    rd.onload = async function(ev) {
-      var arrayBuf = ev.target.result;
-      var u8Main = new Uint8Array(arrayBuf);
-      var name = f1.name.toLowerCase();
-      var mainExt = name.split('.').pop();
-
-      // Сценарий А: Загружен .zip архив
-      if (mainExt === 'zip' && window.JSZip) {
-        badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(59,130,246,0.15);border:1px solid #3b82f6;color:#93c5fd;';
-        badge.textContent = '⏳ Строгий аудит архива (сигнатуры DAW, EXIF и даты)...';
-
-        try {
-          var zip = await JSZip.loadAsync(arrayBuf);
-          var entries = Object.values(zip.files).filter(function(x) { return !x.dir && !x.name.startsWith('__MACOSX'); });
-          var hasDaw = false, hasLyrics = false, hasExif = false, spoofed = [];
-          var minT = Infinity, maxT = 0;
-
-          for (var i = 0; i < entries.length; i++) {
-            var ent = entries[i];
-            var fname = ent.name.split('/').pop();
-            var ext = fname.split('.').pop().toLowerCase();
-            var t = ent.date.getTime();
-            if (t < minT) minT = t;
-            if (t > maxT) maxT = t;
-
-            var u8 = await ent.async('uint8array');
-            if (!hmaCheckMagic(u8, ext)) { spoofed.push(fname); continue; }
-            if (/\.(flp|als|logicx|rpp|ptx|cpr|mid|midi)$/i.test(fname) && u8.length >= 1024) hasDaw = true;
-            if (/\.(txt|docx|doc|pdf|rtf|jpg|jpeg|png)$/i.test(fname) && u8.length >= 30) hasLyrics = true;
-            if ((ext === 'jpg' || ext === 'jpeg') && hmaCheckExif(u8)) hasExif = true;
-          }
-
-          if (spoofed.length > 0) {
-            badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171;';
-            badge.textContent = '⛔ ОТКЛОНЕНО: Обнаружена подмена формата (' + spoofed.join(', ') + ').';
-            document.getElementById('hma-hash-output').textContent = 'Заблокировано сканером';
-            return;
-          }
-
-          var spanHours = (maxT > minT) ? Math.round(((maxT - minT) / 3600000) * 10) / 10 : 0;
-          var details = ['Файлов: ' + entries.length];
-          if (hasDaw) details.push('проект DAW/MIDI');
-          if (hasLyrics) details.push('текст/рукопись');
