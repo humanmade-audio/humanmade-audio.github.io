@@ -38,8 +38,8 @@ document.addEventListener('click',function(e){
         var url=URL.createObjectURL(new Blob(new Array(bytes),{type:'application/octet-stream'})),a=document.createElement('a');a.href=url;a.download=cid+'.ots';a.click();
         btn.style.display='none';if(uci)uci.style.display='none';am.innerHTML='';am.style.cssText='display:block;text-align:left;background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:10px;padding:16px;color:#e5e7eb;line-height:1.5;margin-top:14px;';
         var t1=document.createElement('div');t1.style.cssText='color:#34d399;font-weight:700;margin-bottom:8px;';t1.textContent='✅ Принято сетью Bitcoin! Файл '+cid+'.ots скачан.';
-        var t2=document.createElement('div');t2.style.cssText='font-size:13px;margin-bottom:10px;';t2.textContent='1. Сохраните .ots в папку с оригиналом. 2. Блок закроется за 1–2 часа. 3. Независимая проверка: ';
-        var otsL=document.createElement('a');otsL.href='https://opentimestamps.'+'org';otsL.target='_blank';otsL.style.cssText='color:#34d399;text-decoration:underline;font-weight:600;';otsL.textContent='OpenTimestamps.org';
+        var t2=document.createElement('div');t2.style.cssText='font-size:13px;margin-bottom:10px;';t2.textContent='1. Сохраните .ots в папку с оригиналом. 2. Блок закроется за 1–2 часа. 3. Проверка блока: ';
+        var otsL=document.createElement('a');otsL.href='https://opentimestamps.'+'org';otsL.target='_blank';otsL.style.cssText='color:#34d399;text-decoration:underline;font-weight:700;';otsL.textContent='OpenTimestamps.org';
         t2.appendChild(otsL);
         var dl=document.createElement('a');dl.href=url;dl.download=cid+'.ots';dl.style.cssText='display:inline-block;background:#10b981;color:#052e16;font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;text-decoration:none;margin-right:8px;';dl.textContent='⬇ Скачать .ots';
         var pb=document.createElement('button');pb.id='cert-print-btn';pb.type='button';pb.style.cssText='background:#fff;color:#0f172a;border:none;padding:8px 12px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;';pb.textContent='🖨 Печать / PDF А4';
