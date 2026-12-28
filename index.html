@@ -1,1 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human-Made Audio — Реестр и криптографическая фиксация авторского права</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --card-alt: #131c31;
+    --border: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #f59e0b;
+    --gold-light: #fbbf24;
+    --emerald: #10b981;
+    --emerald-light: #34d399;
+    --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header { border-bottom: 1px solid var(--border); padding: 18px 0; position: sticky; top: 0; background: rgba(7,11,20,0.92); backdrop-filter: blur(10px); z-index: 50; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+  .logo span { color: var(--gold-light); }
+  .nav-links { display: flex; gap: 22px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: 0.2s; }
+  .nav-links a:hover { color: #fff; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; cursor: pointer; border: none; transition: 0.2s; text-align: center; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; }
+  .btn-emerald { background: #10b981; color: #052e16; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: #e2e8f0; }
+  .hero { padding: 64px 0 56px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+  .badge-top { display: inline-block; padding: 6px 12px; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.4); color: var(--gold-light); border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 18px; }
+  h1 { font-size: 38px; line-height: 1.18; font-weight: 800; margin-bottom: 18px; }
+  .hero p { color: var(--muted); font-size: 16px; margin-bottom: 26px; max-width: 540px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .hero-img { border-radius: 20px; width: 100%; max-width: 420px; display: block; margin: 0 auto; border: 1px solid #1e293b; box-shadow: 0 25px 60px rgba(0,0,0,0.65); filter: hue-rotate(55deg) saturate(1.15); }
+  section { padding: 56px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+  .sub { color: var(--muted); font-size: 15px; margin-bottom: 32px; max-width: 680px; }
+  .scheme-img { width: 100%; border-radius: 16px; border: 1px solid var(--border); filter: hue-rotate(60deg) saturate(1.15); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .rel-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .rel-art { height: 130px; border-radius: 10px; margin-bottom: 12px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 10px; border: 1px solid rgba(56,189,248,0.2); }
+  .rel-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: rgba(16,185,129,0.18); color: var(--emerald-light); border: 1px solid rgba(16,185,129,0.4); }
+  .rel-title { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+  .rel-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .rel-hash { font-family: monospace; font-size: 11px; color: var(--cyan); background: #070b14; padding: 6px 8px; border-radius: 6px; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 40px 0; }
+    h1 { font-size: 28px; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">🛡️ HUMAN-MADE <span>AUDIO</span></a>
+    <nav class="nav-links">
+      <a href="#how">Zero-Knowledge</a>
+      <a href="#scanner">Сканер</a>
+      <a href="#sample-a4">Сертификат А4</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+    <a href="#scanner" class="btn btn-gold" style="padding:9px 16px;font-size:13px;">Зафиксировать трек</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="badge-top">100% Human-Made · Защита от ИИ-генераций</div>
+      <h1>Докажите, что музыку и стихи создали вы, а не нейросеть</h1>
+      <p>Автономный рентген исходников в браузере (проекты DAW, MIDI, черновики и EXIF рукописей), фиксация крипто-отпечатка в блокчейне Bitcoin и официальное свидетельство формата А4. <strong>0 байт ваших файлов уходит на сервер.</strong></p>
+      <div class="hero-actions">
+        <a href="#scanner" class="btn btn-gold">Проверить исходники и создать сертификат</a>
+        <a href="#sample-a4" class="btn btn-outline">Образец сертификата А4</a>
+      </div>
+      <div style="font-size:13px;color:#94a3b8;">✓ 3 фиксации в блокчейне бесплатно &nbsp;·&nbsp; ✓ Независимая проверка через OpenTimestamps</div>
+    </div>
+    <div>
+      <img src="1.jpg" alt="KAIRO — Verified Human-Made Audio" class="hero-img">
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>Мы не можем украсть ваш трек, потому что у нас его нет</h2>
+    <p class="sub">Архитектура Zero-Knowledge: рентген-аудит архива и расчёт SHA-256 происходят локально внутри вашего браузера. В сеть отправляется только необратимый 64-значный хэш.</p>
+    <img src="2.jpg" alt="Схема Zero-Knowledge" class="scheme-img">
+  </section>
+
+  <section id="releases">
+    <h2>Примеры верифицированных произведений всех 4 ролей</h2>
+    <p class="sub">Реестр открыт для авторов песен, композиторов, поэтов и битмейкеров — для каждой роли предусмотрен свой стандарт проверки исходников.</p>
+    <div class="grid-4">
+      <div class="rel-card">
+        <div>
+          <div class="rel-art" style="background:linear-gradient(135deg,#0f172a,#0284c7);"><span class="rel-tag">✓ DAW + Стем-архив</span></div>
+          <div class="rel-title">KAIRO — Neon Horizon</div>
+          <div class="rel-meta">Композитор · Ableton Live (.als) + 28 стемов</div>
+        </div>
+        <div class="rel-hash">ID: 0x8f9a4c7e...2f3b1c</div>
+      </div>
+      <div class="rel-card">
+        <div>
+          <div class="rel-art" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);"><span class="rel-tag">✓ Музыка + Слова</span></div>
+          <div class="rel-title">А. Воронцова — Тишина</div>
+          <div class="rel-meta">Автор песни · Проект Logic + рукопись EXIF</div>
+        </div>
+        <div class="rel-hash">ID: 0x4c1d88a2...9e2a04</div>
+      </div>
+      <div class="rel-card">
+        <div>
+          <div class="rel-art" style="background:linear-gradient(135deg,#0f172a,#0369a1);"><span class="rel-tag">✓ Битмейкер</span></div>
+          <div class="rel-title">Beatsmith Pro — Midnight</div>
+          <div class="rel-meta">Битмейкер · FL Studio (.flp) + MIDI + стемы</div>
+        </div>
+        <div class="rel-hash">ID: 0x7a3f19b0...1d8c77</div>
+      </div>
+      <div class="rel-card">
+        <div>
+          <div class="rel-art" style="background:linear-gradient(135deg,#0f172a,#1e40af);"><span class="rel-tag">✓ Автор стихов</span></div>
+          <div class="rel-title">Д. Соколов — Северный ветер</div>
+          <div class="rel-meta">Поэт · Текст (.pdf) + фото черновика + напевка</div>
+        </div>
+        <div class="rel-hash">ID: 0x2e9b51c4...6f4a19</div>
+      </div>
+    </div>
+  </section>
+  <section id="scanner">
+    <h2>Локальный рентген исходников и генерация отпечатка</h2>
+    <p class="sub">Выберите вашу роль и загрузите .zip архив с доказательствами. Одиночные MP3 без исходников не принимаются.</p>
+    <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:32px;align-items:start;">
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px;">
+        <div id="hma-role-box" style="margin-bottom:18px;">
+          <div style="font-size:11.5px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;">ШАГ 1 · ВЫБЕРИТЕ ВАШУ РОЛЬ (СТРОГИЙ АУДИТ ИСХОДНИКОВ):</div>
+          <select id="hma-role-select" style="width:100%;padding:12px 14px;background:#070b14;color:#f8fafc;border:1.5px solid #f59e0b;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
+            <option value="1">1. Автор песни (Музыка + Слова · Полный пакет .zip)</option>
+            <option value="2">2. Автор музыки / композитор: Проект DAW + Стем-архив</option>
+            <option value="3">3. Автор стихов / поэт: Текст + фото рукописи / начитка (.zip)</option>
+            <option value="4">4. Битмейкер: Бит + проект DAW / MIDI (.zip)</option>
+          </select>
+          <div id="hma-role-hint" style="margin-top:10px;padding:11px 14px;background:#162033;border-left:3.5px solid #f59e0b;border-radius:6px;font-size:12.5px;color:#e2e8f0;">🎵 Соберите в .zip проект DAW (.flp, .als, .logicx), мастер-трек, текст (.txt/.pdf) и фото рукописи / диктофонную напевку.</div>
+        </div>
+
+        <div id="hma-dropzone" style="border:2px dashed #334155;border-radius:14px;padding:32px 20px;text-align:center;cursor:pointer;background:#070b14;">
+          <div style="font-size:32px;margin-bottom:8px;">📦</div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Перетащите .zip архив или файл проекта сюда</div>
+          <div style="font-size:12.5px;color:#94a3b8;margin-bottom:14px;">Поддерживаются: .zip, .flp, .als, .logicx, .rpp, .mid, .txt, .pdf</div>
+          <button type="button" id="hma-select-btn" class="btn btn-gold" style="padding:10px 18px;font-size:13px;">Выбрать файл на устройстве</button>
+          <input type="file" id="hma-file-input" style="display:none;">
+        </div>
+
+        <div id="hma-result-box" style="display:none;margin-top:18px;padding-top:18px;border-top:1px solid #1e293b;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+            <strong id="hma-file-name" style="color:#fff;"></strong>
+            <span id="hma-file-meta" style="color:#94a3b8;"></span>
+          </div>
+          <div style="background:#070b14;padding:10px 12px;border-radius:8px;font-family:monospace;font-size:12px;color:#38bdf8;word-break:break-all;margin-bottom:12px;" id="hma-hash-output"></div>
+          <div id="hma-scan-badge"></div>
+          <input type="text" id="hma-input-track" placeholder="Название произведения" style="width:100%;padding:11px 13px;background:#070b14;color:#fff;border:1px solid #334155;border-radius:8px;font-size:14px;margin-bottom:10px;">
+          <input type="text" id="hma-input-artist" placeholder="Автор / соавторы (Музыка: ..., Слова: ...)" style="width:100%;padding:11px 13px;background:#070b14;color:#fff;border:1px solid #334155;border-radius:8px;font-size:14px;margin-bottom:10px;">
+          <select id="hma-proof-type" style="width:100%;padding:11px 13px;background:#070b14;color:#fff;border:1px solid #334155;border-radius:8px;font-size:14px;margin-bottom:12px;">
+            <option>Verified Human-Made: DAW + Стем-архив (.zip)</option>
+            <option>Verified Lyrics: Текст + черновики / напевка (.zip)</option>
+            <option>Verified Beatmaker: Бит + проект DAW / MIDI (.zip)</option>
+          </select>
+          <button type="button" id="hma-create-cert-btn" class="btn btn-emerald" style="width:100%;opacity:0.45;cursor:not-allowed;" disabled>Сформировать свидетельство А4</button>
+        </div>
+      </div>
+
+      <div>
+        <img src="3.jpg" alt="Интерфейс локального сканера" style="width:100%;border-radius:16px;border:1px solid #1e293b;filter:hue-rotate(60deg) saturate(1.15);">
+      </div>
+    </div>
+  </section>
+
+  <section id="sample-a4">
+    <h2>Официальное свидетельство А4 и цифровой паспорт релиза</h2>
+    <p class="sub">После проверки исходников вы получаете официальный печатный бланк формата А4 со штампом 100% Human-Made Audio и криптографическую квитанцию .ots для сети Bitcoin.</p>
+    <div style="display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:center;">
+      <div id="hma-cert-section" style="background:#ffffff;color:#0f172a;border-radius:12px;padding:28px;border:3px double #1e293b;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#0369a1;text-transform:uppercase;">HUMAN-MADE AUDIO REGISTRY</div>
+            <div style="font-size:19px;font-weight:800;">СВИДЕТЕЛЬСТВО О ДЕПОНИРОВАНИИ</div>
+          </div>
+          <svg width="74" height="74" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#059669" stroke-width="4"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M44 61 L55 72 L78 48" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="60" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#059669">100% HUMAN-MADE</text>
+            <text x="60" y="102" text-anchor="middle" font-size="8" font-weight="800" fill="#059669">BLOCKCHAIN VERIFIED</text>
+          </svg>
+        </div>
+        <div style="font-size:13px;line-height:1.7;margin-bottom:14px;">
+          <div><strong>Регистрационный №:</strong> <span id="cert-id">HMA-2026-84920</span></div>
+          <div><strong>Произведение:</strong> <span id="cert-track">Neon Horizon (Original Mix)</span></div>
+          <div><strong>Автор / правообладатель:</strong> <span id="cert-artist">KAIRO (Иван Петров)</span></div>
+          <div><strong>Статус аудита:</strong> <span id="cert-registry" style="color:#059669;font-weight:700;">Verified Human-Made: DAW + Стем-архив</span></div>
+          <div><strong>Дата фиксации (UTC):</strong> <span id="cert-date">28 Dec 2026 12:30:00 UTC</span></div>
+        </div>
+        <div style="background:#f1f5f9;padding:10px;border-radius:6px;font-family:monospace;font-size:11px;word-break:break-all;border:1px solid #cbd5e1;margin-bottom:16px;">
+          <strong>SHA-256:</strong> <span id="cert-hash">8f9a4c7e2b1d6f3c8a901b4e5d6c7b8a9e0f1a2b3c4d5e6f7a8b9c0d1e2f3b1c</span>
+        </div>
+        <div style="background:#0f172a;color:#f8fafc;padding:16px;border-radius:10px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Зафиксировать отпечаток в блокчейне Bitcoin:</div>
+          <input type="text" id="cert-user-contact" placeholder="Ваш E-mail или @Telegram для квитанции" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#070b14;color:#fff;font-size:13px;margin-bottom:10px;">
+          <button type="button" id="cert-activate-btn" class="btn btn-emerald" style="width:100%;">Зафиксировать в блокчейне (3 бесплатно)</button>
+          <div id="cert-activate-msg"></div>
+          <div style="margin-top:10px;text-align:center;">
+            <a href="https://opentimestamps.org" target="_blank" style="color:#38bdf8;font-size:12.5px;font-weight:600;text-decoration:underline;">↗ Проверить квитанцию .ots и блок в сети Bitcoin на OpenTimestamps.org</a>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <img src="4.jpg" alt="Цифровой паспорт Verified Human-Made Audio" style="width:100%;max-width:380px;display:block;margin:0 auto;border-radius:18px;border:1px solid #1e293b;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2>Прозрачные тарифы без скрытых комиссий</h2>
+    <p class="sub">Начните бесплатно и убедитесь, что ваши файлы никогда не покидают устройство.</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px;">
+        <div style="font-weight:700;color:#94a3b8;margin-bottom:6px;">СТАРТ</div>
+        <div style="font-size:32px;font-weight:800;margin-bottom:14px;">0 ₽</div>
+        <ul style="list-style:none;font-size:13.5px;color:#cbd5e1;line-height:2;margin-bottom:20px;">
+          <li>✓ 3 фиксации в блокчейне Bitcoin</li>
+          <li>✓ Локальный рентген исходников</li>
+          <li>✓ Файл квитанции .ots + PDF А4</li>
+        </ul>
+        <a href="#scanner" class="btn btn-outline" style="width:100%;">Попробовать бесплатно</a>
+      </div>
+      <div style="background:#131c31;border:2px solid #f59e0b;border-radius:16px;padding:24px;">
+        <div style="font-weight:700;color:#fbbf24;margin-bottom:6px;">СИНГЛ · РАЗОВО</div>
+        <div style="font-size:32px;font-weight:800;margin-bottom:14px;">290 ₽</div>
+        <ul style="list-style:none;font-size:13.5px;color:#cbd5e1;line-height:2;margin-bottom:20px;">
+          <li>✓ 1 полная регистрация релиза</li>
+          <li>✓ Бессрочное хранение в блокчейне</li>
+          <li>✓ Штамп 100% Human-Made Audio</li>
+        </ul>
+        <a href="https://t.me" target="_blank" class="btn btn-gold" style="width:100%;">Оформить релиз</a>
+      </div>
+      <div style="background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px;">
 
