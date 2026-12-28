@@ -64,9 +64,10 @@ document.addEventListener('click', function(e) {
       '.note{font-size:10px;color:#475569;max-width:68%;line-height:1.45}' +
       '.seal{width:92px;height:92px;border:2px solid #b45309;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b45309;font-weight:700;font-size:9.5px;letter-spacing:1px;text-align:center;line-height:1.35;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #0f172a}';
     d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + pId + '</title><style>' + css + '</style></head><body><div class="outer"><div class="inner">' +
-      '<div class="hdr"><div class="brand">HumanMadeAudio · Cryptographic Registry</div><h1 class="ttl">Свидетельство о депонировании</h1><p class="sub">Certificate of Human Authorship &amp; Bitcoin Blockchain Timestamp</p></div>' +
+      '<div class="hdr"><div class="brand">HumanMadeAudio · Cryptographic Registry</div><h1 class="ttl"></h1><p class="sub">Certificate of Human Authorship &amp; Bitcoin Blockchain Timestamp</p></div>' +
       '<div><p class="lead">Настоящим удостоверяется, что криптографический отпечаток (SHA-256) указанного музыкального произведения и/или текста зафиксирован в распределённом реестре блокчейна Bitcoin:</p>' +
-      '<div class="card"><div class="lbl">Название произведения / Track Title</div><div class="tval">' + pTrack + '</div><div class="lbl">Авторы и правообладатели (Музыка / Слова / Фонограмма)</div><div class="aval">' + pArtist + '</div></div>' +
+      '<div class="card"><div class="lbl">Название произведения / Track Title</div><div class="tval">' + СЕРТИФИКАТ ПОДЛИННОСТИ
+pTrack + '</div><div class="lbl">Авторы и правообладатели (Музыка / Слова / Фонограмма)</div><div class="aval">' + pArtist + '</div></div>' +
       '<table class="tbl">' +
         '<tr><td class="ck">Тип и уровень доказательства:</td><td class="cv" style="color:#b45309">' + pType + '</td></tr>' +
         '<tr><td class="ck">Локальный аудит исходников:</td><td class="cv" style="color:#047857">' + pAudit + '</td></tr>' +
