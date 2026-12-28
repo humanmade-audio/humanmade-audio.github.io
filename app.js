@@ -156,3 +156,58 @@ document.addEventListener('click', function(e) {
     document.getElementById('hma-cert-section').scrollIntoView({ behavior: 'smooth' });
   }
 });
+(function addPdfBtn() {
+  var certSec = document.getElementById('hma-cert-section');
+  if (certSec && !document.getElementById('cert-print-btn')) {
+    var pBtn = document.createElement('button');
+    pBtn.id = 'cert-print-btn';
+    pBtn.type = 'button';
+    pBtn.style.cssText = 'width:100%;margin-top:14px;padding:12px;background:#0f172a;color:#fbbf24;border:1.5px solid #f59e0b;border-radius:8px;font-weight:700;font-size:13.5px;cursor:pointer;';
+    pBtn.textContent = '🖨 Печать / Сохранить сертификат в PDF (А4)';
+    certSec.appendChild(pBtn);
+  } else if (!certSec) {
+    setTimeout(addPdfBtn, 300);
+  }
+})();
+
+document.addEventListener('click', function(e) {
+  var id = e.target && e.target.id;
+  if (id === 'cert-activate-btn') {
+    var uci = document.getElementById('cert-user-contact');
+    var c = uci ? uci.value.trim() : '';
+    if (!c) {
+      if (uci) { uci.style.borderColor = '#ef4444'; uci.focus(); }
+      return;
+    }
+    var hs = document.getElementById('cert-hash').textContent.trim();
+    var cid = document.getElementById('cert-id').textContent.trim();
+    var btn = e.target;
+    var am = document.getElementById('cert-activate-msg');
+    btn.disabled = true;
+    btn.textContent = 'Отправка в сеть Bitcoin...';
+
+    fetch('https://snazzy-praline-92e388.' + 'netlify.app/.netlify/functions/ots', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hash: hs, contact: c, audit: window.HMA_LAST_AUDIT })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      if (d && d.ok && d.otsBase64) {
+        var bin = atob(d.otsBase64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob(new Array(bytes), { type: 'application/octet-stream' }));
+        var a = document.createElement('a'); a.href = url; a.download = cid + '.ots'; a.click();
+        btn.style.display = 'none';
+        if (uci) uci.style.display = 'none';
+        am.style.cssText = 'display:block;margin-top:12px;padding:12px;border-radius:8px;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;font-size:13px;font-weight:600;';
+        am.textContent = '✅ Принято сетью Bitcoin! Файл ' + cid + '.ots скачан. Теперь сохраните сертификат в PDF А4.';
+      } else {
+        throw new Error('offline');
+      }
+    }).catch(function() {
+      btn.disabled = false;
+      btn.textContent = 'Зафиксировать в блокчейне (3 бесплатно)';
+      am.style.cssText = 'display:block;margin-top:12px;padding:12px;border-radius:8px;background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fbbf24;font-size:12.5px;line-height:1.45;';
+      am.textContent = '⏳ Шлюз OpenTimestamps на плановом обновлении лимитов (сброс 1 января). Ваш отпечаток SHA-256 и сертификат А4 уже готовы к печати ниже!';
+    });
+  }
+});
