@@ -1,13 +1,13 @@
 var HMA_MAGIC = {
-  flp:  [0x46, 0x4C, 0x68, 0x64],
-  als:  [0x1F, 0x8B],
-  mid:  [0x4D, 0x54, 0x68, 0x64],
-  midi: [0x4D, 0x54, 0x68, 0x64],
-  wav:  [0x52, 0x49, 0x46, 0x46],
-  jpg:  [0xFF, 0xD8, 0xFF],
-  jpeg: [0xFF, 0xD8, 0xFF],
-  png:  [0x89, 0x50, 0x4E, 0x47],
-  pdf:  [0x25, 0x50, 0x44, 0x46]
+  flp:  new Array(0x46, 0x4C, 0x68, 0x64),
+  als:  new Array(0x1F, 0x8B),
+  mid:  new Array(0x4D, 0x54, 0x68, 0x64),
+  midi: new Array(0x4D, 0x54, 0x68, 0x64),
+  wav:  new Array(0x52, 0x49, 0x46, 0x46),
+  jpg:  new Array(0xFF, 0xD8, 0xFF),
+  jpeg: new Array(0xFF, 0xD8, 0xFF),
+  png:  new Array(0x89, 0x50, 0x4E, 0x47),
+  pdf:  new Array(0x25, 0x50, 0x44, 0x46)
 };
 
 function hmaCheckMagic(u8, ext) {
@@ -32,7 +32,7 @@ async function hmaInspectZipNative(arrayBuf) {
   var view = new DataView(arrayBuf);
   var u8Full = new Uint8Array(arrayBuf);
   var offset = 0;
-  var files = [];
+  var files = new Array();
 
   while (offset + 30 <= u8Full.length) {
     var sig = view.getUint32(offset, true);
@@ -74,7 +74,7 @@ async function hmaInspectZipNative(arrayBuf) {
           writer.write(slice);
           writer.close();
           var reader = ds.readable.getReader();
-          var chunks = [];
+          var chunks = new Array();
           var totalRead = 0;
           while (totalRead < 65536) {
             var res = await reader.read();
@@ -162,11 +162,12 @@ window.HMA_LAST_AUDIT = '';
     var sel = document.createElement('select');
     sel.id = 'hma-proof-type';
     sel.style.cssText = 'width:100%;margin:0 0 12px 0;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;cursor:pointer;';
-    [
+    var opts = new Array(
       'Verified Human-Made: DAW + Стем-архив (.zip)',
       'Verified Lyrics: Текст + черновики / напевка (.zip)',
       'Verified Beatmaker: Бит + проект DAW / MIDI (.zip)'
-    ].forEach(function(t) {
+    );
+    opts.forEach(function(t) {
       var o = document.createElement('option');
       o.value = t;
       o.textContent = t;
@@ -237,7 +238,5 @@ document.addEventListener('click', function(e) {
         var bin = atob(d.otsBase64);
         var bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+        var url = URL.createObjectURL(new Blob(new Array(bytes), { type: 'application/octet-stream' }));
         var a = document.createElement('a');
-        a.href = url;
-        a.download = cid + '.ots';
