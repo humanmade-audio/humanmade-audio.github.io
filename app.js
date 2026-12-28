@@ -87,3 +87,4 @@ document.addEventListener('change',function(e){
       }else if(mainExt==='txt'||mainExt==='pdf'){
         if(!window.hmaCheckMagic(u8Main,mainExt)||u8Main.length<30){badge.style.cssText=errCss;badge.textContent='⛔ ОТКЛОНЕНО: Файл пуст или повреждён.';document.getElementById('hma-hash-output').textContent='Пустой файл';return;}
         window.HMA_LAST_AUDIT='Авторский документ';badge.style.cssText=okCss;badge.textContent='✅ ДОПУЩЕНО: Авторский текст/документ.';hmaSetCreateAllowed(true);
+});
