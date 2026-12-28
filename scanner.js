@@ -1,71 +1,133 @@
-(function initScanner() {
-  var actBtn = document.getElementById('cert-activate-btn');
-  if (!actBtn) {
-    setTimeout(initScanner, 300);
-    return;
+window.HMA_MAGIC = {
+  flp:  new Array(0x46, 0x4C, 0x68, 0x64),
+  als:  new Array(0x1F, 0x8B),
+  mid:  new Array(0x4D, 0x54, 0x68, 0x64),
+  midi: new Array(0x4D, 0x54, 0x68, 0x64),
+  wav:  new Array(0x52, 0x49, 0x46, 0x46),
+  jpg:  new Array(0xFF, 0xD8, 0xFF),
+  jpeg: new Array(0xFF, 0xD8, 0xFF),
+  png:  new Array(0x89, 0x50, 0x4E, 0x47),
+  pdf:  new Array(0x25, 0x50, 0x44, 0x46)
+};
+
+window.hmaCheckMagic = function(u8, ext) {
+  var sig = window.HMA_MAGIC[ext];
+  if (!sig) return true;
+  if (!u8 || u8.length < sig.length) return false;
+  for (var i = 0; i < sig.length; i++) {
+    if (u8[i] !== sig[i]) return false;
   }
+  return true;
+};
 
-  if (!document.getElementById('hma-human-decl')) {
-    var wrap = document.createElement('label');
-    wrap.style.cssText = 'display:flex;align-items:flex-start;gap:10px;margin:14px 0;font-size:13px;color:#cbd5e1;text-align:left;cursor:pointer;line-height:1.45;';
-    var cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.id = 'hma-human-decl';
-    cb.style.cssText = 'margin-top:3px;width:17px;height:17px;accent-color:#10b981;cursor:pointer;flex-shrink:0;';
-    var sp = document.createElement('span');
-    sp.textContent = 'Я юридически подтверждаю, что произведение создано творческим трудом человека без генерации основного музыкального материала или текста нейросетями (Suno, Udio и др.).';
-    wrap.appendChild(cb);
-    wrap.appendChild(sp);
-    actBtn.parentNode.insertBefore(wrap, actBtn);
+window.hmaCheckExif = function(u8) {
+  var lim = Math.min(u8.length, 65536);
+  for (var i = 0; i < lim - 4; i++) {
+    if (u8[i] === 0x45 && u8[i + 1] === 0x78 && u8[i + 2] === 0x69 && u8[i + 3] === 0x66) return true;
+  }
+  return false;
+};
 
-    actBtn.addEventListener('click', function(ev) {
-      if (!cb.checked) {
-        ev.stopImmediatePropagation();
-        wrap.style.color = '#f87171';
-        cb.focus();
-        alert('Пожалуйста, поставьте галочку, что произведение создано человеком без генерации ИИ.');
+window.hmaInspectZipNative = async function(arrayBuf) {
+  var view = new DataView(arrayBuf);
+  var u8Full = new Uint8Array(arrayBuf);
+  var offset = 0;
+  var files = new Array();
+
+  while (offset + 30 <= u8Full.length) {
+    var sig = view.getUint32(offset, true);
+    if (sig !== 0x04034b50) break;
+
+    var method = view.getUint16(offset + 8, true);
+    var dosTime = view.getUint16(offset + 10, true);
+    var dosDate = view.getUint16(offset + 12, true);
+    var compSize = view.getUint32(offset + 18, true);
+    var uncompSize = view.getUint32(offset + 22, true);
+    var nameLen = view.getUint16(offset + 26, true);
+    var extraLen = view.getUint16(offset + 28, true);
+
+    var nameBytes = u8Full.subarray(offset + 30, offset + 30 + nameLen);
+    var rawName = new TextDecoder('utf-8', { fatal: false }).decode(nameBytes);
+    var dataStart = offset + 30 + nameLen + extraLen;
+    var dataEnd = dataStart + compSize;
+    if (dataEnd > u8Full.length) break;
+
+    if (!rawName.endsWith('/') && rawName.indexOf('__MACOSX') === -1) {
+      var year = ((dosDate >> 9) & 0x7f) + 1980;
+      var month = ((dosDate >> 5) & 0x0f) - 1;
+      var day = dosDate & 0x1f;
+      var hour = (dosTime >> 11) & 0x1f;
+      var min = (dosTime >> 5) & 0x3f;
+      var sec = (dosTime & 0x1f) * 2;
+      var timestamp = new Date(year, month, day, hour, min, sec).getTime();
+
+      var slice = u8Full.subarray(dataStart, dataEnd);
+      var headerBytes = null;
+
+      if (method === 0) {
+        headerBytes = slice.subarray(0, Math.min(slice.length, 65536));
+      } else if (method === 8 && typeof DecompressionStream !== 'undefined' && compSize > 0) {
+        try {
+          var ds = new DecompressionStream('deflate-raw');
+          var writer = ds.writable.getWriter();
+          writer.write(slice);
+          writer.close();
+          var reader = ds.readable.getReader();
+          var chunks = new Array();
+          var totalRead = 0;
+          while (totalRead < 65536) {
+            var res = await reader.read();
+            if (res.done) break;
+            chunks.push(res.value);
+            totalRead += res.value.length;
+          }
+          try { reader.cancel(); } catch (e) {}
+          var merged = new Uint8Array(totalRead);
+          var pos = 0;
+          for (var c = 0; c < chunks.length; c++) {
+            merged.set(chunks[c], pos);
+            pos += chunks[c].length;
+          }
+          headerBytes = merged;
+        } catch (e) {
+          headerBytes = new Uint8Array(0);
+        }
       }
-    }, true);
+      files.push({ name: rawName.split('/').pop(), size: uncompSize, timestamp: timestamp, header: headerBytes });
+    }
+    offset = dataEnd;
+  }
+  return files;
+};
+
+(function initRoleBox() {
+  var dz = document.getElementById('hma-dropzone');
+  if (dz && !document.getElementById('hma-role-box')) {
+    var hints = {
+      '1. Автор песни (Музыка + Слова)': 'Упакуйте в .zip: файл проекта DAW (.flp, .als, .logicx), мастер-трек (.wav/.mp3) и текст/фото рукописи.',
+      '2. Автор музыки / композитор': 'Упакуйте в .zip: файл проекта DAW (.flp, .als, .logicx), MIDI-дорожки и рендер трека.',
+      '3. Автор стихов / поэт': 'Упакуйте в .zip: текст (.txt/.pdf), фото рукописи с камеры телефона (EXIF) или диктофонную напевку.',
+      '4. Битмейкер': 'Упакуйте в .zip: проект бита (.flp, .als, .mpc), MIDI-партии, стемы и мастер-файл.'
+    };
+    var wrap = document.createElement('div');
+    wrap.id = 'hma-role-box';
+    wrap.style.cssText = 'margin-bottom:16px;text-align:left;';
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:6px;';
+    lbl.textContent = 'Шаг 1. Выберите вашу роль в создании произведения:';
+    var sel = document.createElement('select');
+    sel.id = 'hma-role-select';
+    sel.style.cssText = 'width:100%;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;cursor:pointer;';
+    Object.keys(hints).forEach(function(role) {
+      var opt = document.createElement('option'); opt.value = role; opt.textContent = role; sel.appendChild(opt);
+    });
+    var hintBox = document.createElement('div');
+    hintBox.style.cssText = 'margin-top:8px;padding:10px 12px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:12.5px;color:#cbd5e1;line-height:1.4;';
+    hintBox.textContent = hints[sel.value];
+    sel.addEventListener('change', function() { hintBox.textContent = hints[sel.value]; });
+    wrap.appendChild(lbl); wrap.appendChild(sel); wrap.appendChild(hintBox);
+    dz.parentNode.insertBefore(wrap, dz);
+  } else if (!dz) {
+    setTimeout(initRoleBox, 300);
   }
 })();
-
-document.addEventListener('change', function(e) {
-  if (e.target && e.target.id === 'hma-file-input') {
-    var f = e.target.files && e.target.files[0];
-    if (!f) return;
-    setTimeout(function() {
-      var box = document.getElementById('hma-result-box');
-      if (!box) return;
-      var badge = document.getElementById('hma-scan-badge');
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.id = 'hma-scan-badge';
-        box.appendChild(badge);
-      }
-      var name = f.name.toLowerCase();
-      if (name.endsWith('.zip')) {
-        var tailStart = Math.max(0, f.size - 500000);
-        var rd = new FileReader();
-        rd.onload = function(ev) {
-          var text = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(ev.target.result));
-          var hasDaw = /\.(flp|als|logicx|rpp|ptx|cpr|mid|midi)/i.test(text);
-          var hasLyrics = /\.(txt|docx|doc|pdf|rtf)/i.test(text);
-          if (hasDaw || hasLyrics) {
-            badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;';
-            badge.textContent = '✅ АУДИТ ПРОЙДЕН: В архиве найдены исходники DAW или авторский текст. Уровень: VERIFIED HUMAN-MADE';
-          } else {
-            badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fbbf24;';
-            badge.textContent = '⚠️ ВНИМАНИЕ: В архиве не найдены файлы проектов DAW (.flp, .als, .logicx) или текст. Уровень: TIMESTAMP ONLY';
-          }
-        };
-        rd.readAsArrayBuffer(f.slice(tailStart, f.size));
-      } else if (/\.(flp|als|logicx|rpp|ptx|cpr|mid|txt|pdf)$/i.test(name)) {
-        badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;';
-        badge.textContent = '✅ ИСХОДНИК ПОДТВЕРЖДЁН: Выбран файл проекта DAW или авторский документ.';
-      } else {
-        badge.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fbbf24;';
-        badge.textContent = '⚠️ ОДИНОЧНЫЙ АУДИОФАЙЛ: Без исходников DAW сертификат подтверждает только дату, но не ручное создание (уровень TIMESTAMP ONLY).';
-      }
-    }, 100);
-  }
-});
