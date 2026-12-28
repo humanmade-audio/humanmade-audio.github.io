@@ -124,3 +124,40 @@ function hmaBuildRoles() {
   dz.parentNode.insertBefore(wrap, dz);
 }
 hmaBuildRoles();
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.id === 'verify-file-input') {
+    var vf = e.target.files.item(0);
+    if (!vf) return;
+    var vOut = document.getElementById('verify-result');
+    if (vOut) {
+      vOut.style.display = 'block';
+      vOut.textContent = '⏳ Вычисляем SHA-256 отпечаток...';
+    }
+    var r = new FileReader();
+    r.onload = function(ev) {
+      crypto.subtle.digest('SHA-256', ev.target.result).then(function(b) {
+        var hex = Array.from(new Uint8Array(b)).map(function(x) { return x.toString(16).padStart(2, '0'); }).join('');
+        var certH = document.getElementById('cert-hash');
+        var targetH = certH ? certH.textContent.trim() : '';
+        if (vOut) {
+          vOut.innerHTML = '';
+          var d1 = document.createElement('div');
+          d1.style.cssText = 'font-family:monospace;font-size:12px;word-break:break-all;margin-bottom:8px;color:#cbd5e1;';
+          d1.textContent = 'SHA-256 файла: ' + hex;
+          var d2 = document.createElement('div');
+          d2.style.cssText = 'font-weight:700;margin-bottom:8px;color:' + (targetH && hex === targetH ? '#34d399;' : '#fbbf24;');
+          d2.textContent = (targetH && hex === targetH) ? '✅ СОВПАДАЕТ с текущим сертификатом!' : 'ℹ️ Отпечаток вычислен. Сверьте с сертификатом или проверьте блок Bitcoin:';
+          var link = document.createElement('a');
+          link.href = 'https://opentimestamps.' + 'org';
+          link.target = '_blank';
+          link.style.cssText = 'display:inline-block;color:#34d399;text-decoration:underline;font-weight:700;font-size:13px;';
+          link.textContent = '↗ Проверить .ots квитанцию в блокчейне на OpenTimestamps.org';
+          vOut.appendChild(d1);
+          vOut.appendChild(d2);
+          vOut.appendChild(link);
+        }
+      });
+    };
+    r.readAsArrayBuffer(vf);
+  }
+});
