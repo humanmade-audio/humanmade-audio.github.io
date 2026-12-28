@@ -50,15 +50,17 @@ document.addEventListener('change',function(e){
     var f1=e.target.files.item(0);if(!f1)return;hmaSetCreateAllowed(false);window.HMA_LAST_AUDIT='';
     var box=document.getElementById('hma-result-box');box.style.display='block';document.getElementById('hma-file-name').textContent=f1.name;
     var ti=document.getElementById('hma-input-track');if(ti&&!ti.value)ti.value=hmaStripExt(f1.name);
-    box.querySelectorAll('#hma-scan-badge').forEach(function(b){b.remove();});
-    var badge=document.createElement('div');badge.id='hma-scan-badge';box.appendChild(badge);
+    document.querySelectorAll('#hma-scan-badge').forEach(function(b){b.remove();});
+    var badge=document.createElement('div');badge.id='hma-scan-badge';
+    var cBtn=document.getElementById('hma-create-cert-btn');
+    if(cBtn&&cBtn.parentNode)cBtn.parentNode.insertBefore(badge,cBtn);else box.appendChild(badge);
     document.getElementById('hma-file-meta').textContent=(f1.size/1048576).toFixed(2)+' МБ';
     document.getElementById('hma-hash-output').textContent='Проверка исходников...';
     var dawExts=new Array('flp','als','logicx','rpp','ptx','cpr','mid','midi'),docExts=new Array('txt','docx','doc','pdf','rtf','jpg','jpeg','png'),rd=new FileReader();
     rd.onload=async function(ev){
       var arrayBuf=ev.target.result,u8Main=new Uint8Array(arrayBuf),mainExt=f1.name.toLowerCase().split('.').pop();
-      var okCss='margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;';
-      var errCss='margin-top:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171;';
+      var okCss='margin:0 0 12px 0;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;';
+      var errCss='margin:0 0 12px 0;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#f87171;';
       if(mainExt==='zip'){
         var entries=await window.hmaInspectZipNative(arrayBuf);
         if(entries.length===0){badge.style.cssText=errCss;badge.textContent='⛔ ОТКЛОНЕНО: Архив пуст или повреждён.';document.getElementById('hma-hash-output').textContent='Пустой архив';return;}
@@ -66,7 +68,7 @@ document.addEventListener('change',function(e){
         for(var i=0;i<entries.length;i++){
           var ent=entries[i],ext=ent.name.split('.').pop().toLowerCase();
           if(ent.timestamp<minT)minT=ent.timestamp;if(ent.timestamp>maxT)maxT=ent.timestamp;
-          if(ent.header&&!window.hmaCheckMagic(ent.header,ext)){spoofed.push(ent.name);continue;}
+          if(window.HMA_MAGIC[ext]&&(!ent.header||!window.hmaCheckMagic(ent.header,ext))){spoofed.push(ent.name);continue;}
           if(dawExts.indexOf(ext)!==-1&&ent.size>=1024)hasDaw=true;
           if(docExts.indexOf(ext)!==-1&&ent.size>=30)hasLyrics=true;
           if((ext==='jpg'||ext==='jpeg')&&ent.header&&window.hmaCheckExif(ent.header))hasExif=true;
