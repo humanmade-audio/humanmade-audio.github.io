@@ -1,5 +1,5 @@
 /**
- * Human-Made Audio — 100% Autonomous Zero-Upload Scanner (No External Libraries)
+ * Human-Made Audio — 100% Autonomous Zero-Upload Scanner & Role Selector
  */
 
 var HMA_MAGIC = {
@@ -32,7 +32,7 @@ function hmaCheckExif(u8) {
   return false;
 }
 
-// Нативный разборщик ZIP-архивов (читает заголовки, размеры, даты и распаковывает начало файла через браузер)
+// Нативный разборщик ZIP-архивов силами браузера
 async function hmaInspectZipNative(arrayBuf) {
   var view = new DataView(arrayBuf);
   var u8Full = new Uint8Array(arrayBuf);
@@ -41,7 +41,7 @@ async function hmaInspectZipNative(arrayBuf) {
 
   while (offset + 30 <= u8Full.length) {
     var sig = view.getUint32(offset, true);
-    if (sig !== 0x04034b50) break; // Local file header signature (PK\x03\x04)
+    if (sig !== 0x04034b50) break;
 
     var method = view.getUint16(offset + 8, true);
     var dosTime = view.getUint16(offset + 10, true);
@@ -122,6 +122,40 @@ function hmaSetCreateAllowed(allowed) {
 
 window.HMA_LAST_AUDIT = '';
 
+// Блок выбора 4 ролей над зоной загрузки
+(function initRoleBox() {
+  var dz = document.getElementById('hma-dropzone');
+  if (dz && !document.getElementById('hma-role-box')) {
+    var hints = {
+      '1. Автор песни (Музыка + Слова)': 'Упакуйте в .zip: файл проекта DAW (.flp, .als, .logicx), мастер-трек (.wav/.mp3) и текст/фото рукописи.',
+      '2. Автор музыки / композитор': 'Упакуйте в .zip: файл проекта DAW (.flp, .als, .logicx), MIDI-дорожки и рендер трека.',
+      '3. Автор стихов / поэт': 'Упакуйте в .zip: текст (.txt/.pdf), фото рукописи с камеры телефона (EXIF) или диктофонную напевку.',
+      '4. Битмейкер': 'Упакуйте в .zip: проект бита (.flp, .als, .mpc), MIDI-партии, стемы и мастер-файл.'
+    };
+    var wrap = document.createElement('div');
+    wrap.id = 'hma-role-box';
+    wrap.style.cssText = 'margin-bottom:16px;text-align:left;';
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:6px;';
+    lbl.textContent = 'Шаг 1. Выберите вашу роль в создании произведения:';
+    var sel = document.createElement('select');
+    sel.id = 'hma-role-select';
+    sel.style.cssText = 'width:100%;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;cursor:pointer;';
+    Object.keys(hints).forEach(function(role) {
+      var opt = document.createElement('option'); opt.value = role; opt.textContent = role; sel.appendChild(opt);
+    });
+    var hintBox = document.createElement('div');
+    hintBox.style.cssText = 'margin-top:8px;padding:10px 12px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;font-size:12.5px;color:#cbd5e1;line-height:1.4;';
+    hintBox.textContent = hints[sel.value];
+    sel.addEventListener('change', function() { hintBox.textContent = hints[sel.value]; });
+    wrap.appendChild(lbl); wrap.appendChild(sel); wrap.appendChild(hintBox);
+    dz.parentNode.insertBefore(wrap, dz);
+  } else if (!dz) {
+    setTimeout(initRoleBox, 300);
+  }
+})();
+
+// Селектор типа доказательства перед кнопкой сертификата
 (function addProofSelect() {
   var btn = document.getElementById('hma-create-cert-btn');
   if (btn && !document.getElementById('hma-proof-type')) {
@@ -185,33 +219,3 @@ document.addEventListener('click', function(e) {
       if (d && d.ok && d.otsBase64) {
         var bin = atob(d.otsBase64), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-        var a = document.createElement('a'); a.href = url; a.download = cid + '.ots'; a.click();
-        btn.style.display = 'none'; if (uci) uci.style.display = 'none';
-        am.style.cssText = 'display:block;text-align:left;background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:10px;padding:16px;color:#e5e7eb;line-height:1.5;margin-top:14px;';
-        am.innerHTML = '<div style="color:#34d399;font-weight:700;margin-bottom:8px;">✅ Принято сетью Bitcoin! Файл ' + cid + '.ots скачан.</div>' +
-          '<div style="font-size:13px;margin-bottom:10px;">1. Сохраните .ots в папку с оригиналом. 2. Блок закроется за 1–2 часа. 3. Проверка: OpenTimestamps.org.</div>' +
-          '<a href="' + url + '" download="' + cid + '.ots" style="background:#10b981;color:#052e16;font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;text-decoration:none;margin-right:8px;">⬇ Скачать .ots</a>' +
-          '<button id="cert-print-btn" type="button" style="background:#fff;color:#0f172a;border:none;padding:8px 12px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;">🖨 Печать / PDF А4</button>';
-      } else { btn.disabled = false; btn.textContent = 'Зафиксировать в блокчейне (3 бесплатно)'; }
-    });
-  }
-});
-
-document.addEventListener('change', function(e) {
-  if (e.target && e.target.id === 'hma-file-input') {
-    var f1 = e.target.files[0]; if (!f1) return;
-    hmaSetCreateAllowed(false);
-    window.HMA_LAST_AUDIT = '';
-
-    var box = document.getElementById('hma-result-box');
-    box.style.display = 'block';
-    document.getElementById('hma-file-name').textContent = f1.name;
-    var ti = document.getElementById('hma-input-track');
-    if (ti && !ti.value) ti.value = f1.name.replace(/\.[^/.]+$/, '');
-
-    box.querySelectorAll('#hma-scan-badge').forEach(function(b) { b.remove(); });
-    var badge = document.createElement('div');
-    badge.id = 'hma-scan-badge';
-    box.appendChild(badge);
-
