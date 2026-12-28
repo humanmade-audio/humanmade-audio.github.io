@@ -3,15 +3,15 @@
  */
 
 var HMA_MAGIC = {
-  flp:  [0x46, 0x4C, 0x68, 0x64], // FL Studio ("FLhd")
-  als:  [0x1F, 0x8B],             // Ableton Live (GZIP)
-  mid:  [0x4D, 0x54, 0x68, 0x64], // MIDI ("MThd")
+  flp:  [0x46, 0x4C, 0x68, 0x64],
+  als:  [0x1F, 0x8B],
+  mid:  [0x4D, 0x54, 0x68, 0x64],
   midi: [0x4D, 0x54, 0x68, 0x64],
-  wav:  [0x52, 0x49, 0x46, 0x46], // WAV ("RIFF")
-  jpg:  [0xFF, 0xD8, 0xFF],       // JPEG
+  wav:  [0x52, 0x49, 0x46, 0x46],
+  jpg:  [0xFF, 0xD8, 0xFF],
   jpeg: [0xFF, 0xD8, 0xFF],
-  png:  [0x89, 0x50, 0x4E, 0x47], // PNG
-  pdf:  [0x25, 0x50, 0x44, 0x46]  // PDF ("%PDF")
+  png:  [0x89, 0x50, 0x4E, 0x47],
+  pdf:  [0x25, 0x50, 0x44, 0x46]
 };
 
 function hmaCheckMagic(u8, ext) {
@@ -32,7 +32,6 @@ function hmaCheckExif(u8) {
   return false;
 }
 
-// Нативный разборщик ZIP-архивов силами браузера
 async function hmaInspectZipNative(arrayBuf) {
   var view = new DataView(arrayBuf);
   var u8Full = new Uint8Array(arrayBuf);
@@ -122,7 +121,6 @@ function hmaSetCreateAllowed(allowed) {
 
 window.HMA_LAST_AUDIT = '';
 
-// Блок выбора 4 ролей над зоной загрузки
 (function initRoleBox() {
   var dz = document.getElementById('hma-dropzone');
   if (dz && !document.getElementById('hma-role-box')) {
@@ -155,7 +153,6 @@ window.HMA_LAST_AUDIT = '';
   }
 })();
 
-// Селектор типа доказательства перед кнопкой сертификата
 (function addProofSelect() {
   var btn = document.getElementById('hma-create-cert-btn');
   if (btn && !document.getElementById('hma-proof-type')) {
@@ -219,3 +216,6 @@ document.addEventListener('click', function(e) {
       if (d && d.ok && d.otsBase64) {
         var bin = atob(d.otsBase64), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+        var a = document.createElement('a'); a.href = url; a.download = cid + '.ots'; a.click();
+        btn.style.display = 'none'; if (uci) uci.style.display = 'none';
