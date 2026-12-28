@@ -146,9 +146,12 @@ window.hmaInspectZipNative = async function(arrayBuf) {
           headerBytes = new Uint8Array(0);
         }
       }
-      files.push({ name: rawName.split('/').pop(), size: uncompSize, timestamp: ts, header: headerBytes });
+      
+    files.push({ name: rawName.split('/').pop(), size: uncompSize, timestamp: ts, header: headerBytes });
     }
     offset = dataEnd;
   }
  return files;
 };
+setTimeout(function(){ var l = document.getElementById('hma-ots-verify-link'); if(l) l.remove(); }, 500);
+
