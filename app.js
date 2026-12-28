@@ -1,16 +1,20 @@
-(function() {
-  var ar = document.getElementById('hma-input-artist');
-  if (ar && !document.getElementById('hma-proof-type')) {
-    ar.placeholder = 'Автор / соавторы (Музыка: ..., Слова: ...)';
+(function addProofSelect() {
+  var btn = document.getElementById('hma-create-cert-btn');
+  if (btn && !document.getElementById('hma-proof-type')) {
     var sel = document.createElement('select');
     sel.id = 'hma-proof-type';
-    sel.style.cssText = 'width:100%;margin-top:10px;padding:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;';
+    sel.style.cssText = 'width:100%;margin:0 0 12px 0;padding:12px 14px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;font-size:14px;cursor:pointer;';
     ['Verified Human-Made: DAW + Стем-архив (.zip)', 'Verified Lyrics: Текст + черновики / напевка', 'Standard Audio: Готовый мастер-трек'].forEach(function(t) {
       var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
     });
-    ar.parentNode.insertBefore(sel, ar.nextSibling);
+    btn.parentNode.insertBefore(sel, btn);
+    var ar = document.getElementById('hma-input-artist');
+    if (ar) ar.placeholder = 'Автор / соавторы (Музыка: ..., Слова: ...)';
+  } else if (!btn) {
+    setTimeout(addProofSelect, 300);
   }
 })();
+
 
 document.addEventListener('click', function(e) {
   var id = e.target && e.target.id;
