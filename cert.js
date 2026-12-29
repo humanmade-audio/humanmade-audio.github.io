@@ -72,60 +72,36 @@ document.addEventListener('click', function(e) {
   var old = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
   for (var j = 0; j < old.length; j++) old[j].remove();
 
-  var c = document.createElement('canvas');
-  c.width = 200; c.height = 200;
-  var ctx = c.getContext('2d');
+  var img1 = new Image();
+  img1.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    var ctx = c.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(90, 90, 84, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
+    var s = img1.width;
+    ctx.drawImage(img1, s * 0.56, s * 0.55, s * 0.30, s * 0.30, 0, 0, 180, 180);
+    var stampUrl = c.toDataURL('image/png');
 
-  var g = ctx.createLinearGradient(20, 20, 180, 180);
-  g.addColorStop(0, '#38bdf8');
-  g.addColorStop(0.5, '#0284c7');
-  g.addColorStop(1, '#10b981');
-  ctx.fillStyle = '#07131f';
-  ctx.beginPath(); ctx.arc(100, 100, 78, 0, Math.PI * 2); ctx.fill();
-  ctx.lineWidth = 8; ctx.strokeStyle = g; ctx.stroke();
+    var positions = [
+      '',                      // 1. KAIRO (родная печать уже на фото)
+      'top:8px;right:8px;',    // 2. Silence
+      'top:8px;right:8px;',    // 3. Midnight
+      'bottom:8px;left:8px;'   // 4. The North Wind
+    ];
 
-  ctx.lineWidth = 2; ctx.strokeStyle = '#7dd3fc';
-  ctx.setLineDash([4, 3]);
-  ctx.beginPath(); ctx.arc(100, 100, 64, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = '#0c2438';
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(100, 52); ctx.lineTo(132, 65); ctx.lineTo(132, 95);
-  ctx.quadraticCurveTo(132, 122, 100, 138);
-  ctx.quadraticCurveTo(68, 122, 68, 95);
-  ctx.lineTo(68, 65); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath(); ctx.moveTo(85, 95); ctx.lineTo(96, 106); ctx.lineTo(116, 84); ctx.stroke();
-
-  ctx.fillStyle = '#e0f2fe'; ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('100% HUMAN-MADE', 100, 41);
-
-  ctx.fillStyle = '#07131f'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
-  ctx.beginPath(); ctx.roundRect(8, 112, 184, 26, 6); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#34d399'; ctx.font = '800 10.5px sans-serif';
-  ctx.fillText('BLOCKCHAIN VERIFIED', 100, 129);
-
-  var stampUrl = c.toDataURL('image/png');
-  var positions = [
-    'bottom:8px;right:8px;', // 1. KAIRO
-    'top:8px;right:8px;',    // 2. Silence
-    'top:8px;right:8px;',    // 3. Midnight
-    'bottom:8px;left:8px;'   // 4. The North Wind
-  ];
-
-  var arts = document.querySelectorAll('#releases .rel-art');
-  for (var i = 0; i < arts.length; i++) {
-    var st = document.createElement('img');
-    st.src = stampUrl;
-    st.className = 'hma-auto-stamp';
-    st.style.cssText = 'position:absolute;' + (positions[i] || 'top:8px;right:8px;') + 'width:48px;height:48px;filter:drop-shadow(0 3px 8px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
-    arts[i].appendChild(st);
-  }
+    var arts = document.querySelectorAll('#releases .rel-art');
+    for (var i = 1; i < arts.length; i++) {
+      var st = document.createElement('img');
+      st.src = stampUrl;
+      st.className = 'hma-auto-stamp';
+      st.style.cssText = 'position:absolute;' + positions[i] + 'width:54px;height:54px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.85);pointer-events:none;z-index:2;';
+      arts[i].appendChild(st);
+    }
+  };
+  img1.src = '1.jpg';
 })();
 
 
