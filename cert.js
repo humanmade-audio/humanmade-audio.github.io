@@ -89,7 +89,9 @@ document.addEventListener('click', function(e) {
     for (var p = 0; p < px.length; p += 4) {
       var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
       var dist = Math.hypot(x - 100, y - 100);
-      if (dist > 74) px[p + 3] = 0;
+            var isRibbon = (y > 106 && y < 134 && x > 4 && x < 196);
+      if (dist > 74 && !isRibbon) px[p + 3] = 0;
+
     }
     ctx.putImageData(d, 0, 0);
     var stampUrl = c.toDataURL('image/png');
