@@ -79,7 +79,8 @@ document.addEventListener('click', function(e) {
     var ctx = c.getContext('2d');
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.51, s * 0.56, s * 0.30, s * 0.30, 0, 0, 200, 200);
+    ctx.drawImage(img1, s * 0.51, s * 0.54, s * 0.30, s * 0.30, 0, 0, 200, 200);
+
 
 
     var d = ctx.getImageData(0, 0, 200, 200);
@@ -87,7 +88,8 @@ document.addEventListener('click', function(e) {
     for (var p = 0; p < px.length; p += 4) {
       var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
       var dist = Math.hypot(x - 100, y - 100);
-      if (dist > 68) px[p + 3] = 0;
+      if (dist > 82) px[p + 3] = 0;
+
     }
     ctx.putImageData(d, 0, 0);
     var stampUrl = c.toDataURL('image/png');
