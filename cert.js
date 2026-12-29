@@ -81,7 +81,7 @@ document.addEventListener('click', function(e) {
     ctx.clip();
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.56, s * 0.57, s * 0.30, s * 0.30, 0, 0, 160, 160);
+    ctx.drawImage(img1, s * 0.62, s * 0.51, s * 0.28, s * 0.28, 0, 0, 160, 160);
     var stampUrl = c.toDataURL('image/png');
 
     var arts = document.querySelectorAll('#releases .rel-art');
@@ -90,7 +90,7 @@ document.addEventListener('click', function(e) {
         var st = document.createElement('img');
         st.src = stampUrl;
         st.className = 'hma-auto-stamp';
-        st.style.cssText = 'position:absolute;bottom:10px;right:10px;width:58px;height:58px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.85);pointer-events:none;';
+        st.style.cssText = 'position:absolute;bottom:6px;right:6px;width:74px;height:74px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,0.9);pointer-events:none;';
         arts[i].appendChild(st);
       }
     }
