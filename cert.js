@@ -74,14 +74,14 @@ document.addEventListener('click', function(e) {
   var img1 = new Image();
   img1.onload = function() {
     var c = document.createElement('canvas');
-    c.width = 160; c.height = 160;
+    c.width = 180; c.height = 180;
     var ctx = c.getContext('2d');
     ctx.beginPath();
-    ctx.arc(80, 80, 76, 0, Math.PI * 2);
+    ctx.arc(90, 90, 86, 0, Math.PI * 2);
     ctx.clip();
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.64, s * 0.56, s * 0.25, s * 0.25, 0, 0, 160, 160);
+    ctx.drawImage(img1, s * 0.56, s * 0.55, s * 0.30, s * 0.30, 0, 0, 180, 180);
     var stampUrl = c.toDataURL('image/png');
 
     var arts = document.querySelectorAll('#releases .rel-art');
@@ -90,11 +90,12 @@ document.addEventListener('click', function(e) {
         var st = document.createElement('img');
         st.src = stampUrl;
         st.className = 'hma-auto-stamp';
-        st.style.cssText = 'position:absolute;bottom:6px;right:6px;width:88px;height:88px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,0.9);pointer-events:none;';
+        st.style.cssText = 'position:absolute;bottom:6px;right:6px;width:96px;height:96px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,0.9);pointer-events:none;';
         arts[i].appendChild(st);
       }
     }
   };
   img1.src = '1.jpg';
 })();
+
 
