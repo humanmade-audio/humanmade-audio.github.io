@@ -1,13 +1,13 @@
 window.HMA_LOCKED_HASH = '';
 
 (function syncSmartUi() {
-  // 1. Чистим витрину 4 ролей и сдвигаем бейдж KAIRO
+  // 1. Чистка витрины 4 ролей и сдвиг бейджа KAIRO
   var oldStamps = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
   for (var j = 0; j < oldStamps.length; j++) oldStamps[j].remove();
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
   if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
 
-  // 2. Единая терминология ("сертификат") и автоподстановка роли из Шага 1
+  // 2. Единая терминология ("сертификат") и роль из Шага 1
   var heroP = document.querySelector('.hero p');
   if (heroP && heroP.innerHTML.indexOf('свидетельство') !== -1) {
     heroP.innerHTML = heroP.innerHTML.replace('официальное свидетельство формата А4', 'официальный сертификат формата А4');
@@ -32,6 +32,15 @@ window.HMA_LOCKED_HASH = '';
 
   // 3. Памятка про 1-2 часа подтверждения в блокчейне Bitcoin
   var actBtn = document.getElementById('cert-activate-btn');
+  if (!actBtn) {
+    var allBtns = document.querySelectorAll('button');
+    for (var b = 0; b < allBtns.length; b++) {
+      if ((allBtns[b].textContent || '').indexOf('Зафиксировать в блокчейне') !== -1) {
+        actBtn = allBtns[b];
+        break;
+      }
+    }
+  }
   if (actBtn && !document.getElementById('hma-ots-wait-note')) {
     var note = document.createElement('div');
     note.id = 'hma-ots-wait-note';
@@ -40,7 +49,27 @@ window.HMA_LOCKED_HASH = '';
     actBtn.parentNode.appendChild(note);
   }
 
-  // 4. Контроль фиксации и показ кнопки печати А4 только после отправки хэша
+  // 4. Убираем несуществующий @humanmade_support из подвала и ведём кнопки тарифов на сканер
+  var footer = document.querySelector('footer');
+  if (footer && footer.innerHTML.indexOf('@humanmade_support') !== -1) {
+    footer.innerHTML = footer.innerHTML.replace('Поддержка и заявки: @humanmade_support · support@humanmade-audio.ru', 'Открытый бета-запуск · Все фиксации в блокчейне временно бесплатны');
+  }
+  var priceBtns = document.querySelectorAll('a, button');
+  for (var k = 0; k < priceBtns.length; k++) {
+    var pb = priceBtns[k];
+    var txt = pb.textContent || '';
+    if (!pb.dataset.hmaBound && (txt.indexOf('Оформить релиз') !== -1 || txt.indexOf('Подключить Студию') !== -1)) {
+      pb.dataset.hmaBound = '1';
+      pb.textContent = 'Зафиксировать бесплатно (Бета)';
+      pb.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        var scanner = document.getElementById('scanner') || document.getElementById('hma-role-select');
+        if (scanner) scanner.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+  }
+
+  // 5. Контроль фиксации и показ кнопки печати А4 только после отправки хэша
   var btn = document.getElementById('cert-print-btn');
   var msg = document.getElementById('cert-activate-msg');
   var uci = document.getElementById('cert-user-contact');
