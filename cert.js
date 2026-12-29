@@ -12,10 +12,13 @@ window.HMA_LOCKED_HASH = '';
     header.dataset.hmaHeaderFixed = '1';
     var logo = header.querySelector('div, a');
     var hBtn = header.querySelector('a[href*="scanner"], button');
-    if (logo) {
-      logo.style.cssText = 'display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;';
-      logo.innerHTML = '<span style="font-weight:800;font-size:15px;letter-spacing:0.3px;">🛡️ HUMAN-MADE <span style="color:#f59e0b;">AUDIO</span></span><span style="font-size:10.5px;color:#94a3b8;font-weight:500;margin-top:2px;">Криптографический реестр авторства</span>';
+        if (logo) {
+      var isMob = window.innerWidth < 600;
+      var subText = isMob ? 'Реестр и крипто-фиксация авторства' : 'Реестр и криптографическая фиксация авторства';
+      logo.style.cssText = 'display:flex;flex-direction:column;line-height:1.25;white-space:nowrap;';
+      logo.innerHTML = '<span style="font-weight:900;font-size:' + (isMob ? '16px' : '24px') + ';letter-spacing:0.5px;">🛡️ HUMAN-MADE <span style="color:#f59e0b;">AUDIO</span></span><span style="font-size:' + (isMob ? '12px' : '15px') + ';color:#cbd5e1;font-weight:600;margin-top:3px;letter-spacing:0.2px;">' + subText + '</span>';
     }
+
     if (hBtn && window.innerWidth < 600) {
       hBtn.textContent = 'Зафиксировать';
       hBtn.style.padding = '9px 12px';
