@@ -94,3 +94,13 @@ window.HMA_LOCKED_HASH = '';
 document.addEventListener('click', function(e) {
   if (e.target && e.target.id === 'cert-print-btn') window.print();
 });
+(function showBitcoinWaitNote() {
+  var actBtn = document.getElementById('cert-activate-btn');
+  if (actBtn && !document.getElementById('hma-ots-wait-note')) {
+    var note = document.createElement('div');
+    note.id = 'hma-ots-wait-note';
+    note.style.cssText = 'margin-top:14px;padding:12px 14px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1;text-align:left;';
+    note.innerHTML = '⏳ <strong style="color:#38bdf8;">Важно при проверке в блокчейне:</strong> После нажатия кнопки файл <b>.ots</b> скачивается сразу, но окончательная запись в блокчейн Bitcoin происходит при закрытии ближайшего блока — обычно это занимает <b>1–2 часа</b>. Если на OpenTimestamps.org сначала отображается статус ожидания (<i>Pending</i>), просто проверьте квитанцию повторно через пару часов.';
+    actBtn.parentNode.appendChild(note);
+  }
+})();
