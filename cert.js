@@ -67,3 +67,33 @@ window.HMA_LOCKED_HASH = '';
 document.addEventListener('click', function(e) {
   if (e.target && e.target.id === 'cert-print-btn') window.print();
 });
+(function stampCovers() {
+  var old = document.querySelectorAll('#releases .rel-art div');
+  for (var j = 0; j < old.length; j++) old[j].remove();
+
+  var img1 = new Image();
+  img1.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = 160; c.height = 160;
+    var ctx = c.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(80, 80, 76, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
+    var s = img1.width;
+    ctx.drawImage(img1, s * 0.56, s * 0.57, s * 0.30, s * 0.30, 0, 0, 160, 160);
+    var stampUrl = c.toDataURL('image/png');
+
+    var arts = document.querySelectorAll('#releases .rel-art');
+    for (var i = 1; i < arts.length; i++) {
+      if (!arts[i].querySelector('.hma-auto-stamp')) {
+        var st = document.createElement('img');
+        st.src = stampUrl;
+        st.className = 'hma-auto-stamp';
+        st.style.cssText = 'position:absolute;bottom:10px;right:10px;width:58px;height:58px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.85);pointer-events:none;';
+        arts[i].appendChild(st);
+      }
+    }
+  };
+  img1.src = '1.jpg';
+})();
