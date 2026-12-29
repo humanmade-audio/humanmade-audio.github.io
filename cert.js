@@ -5,7 +5,7 @@ window.HMA_LOCKED_HASH = '';
   var oldStamps = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
   for (var j = 0; j < oldStamps.length; j++) oldStamps[j].remove();
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
-  if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
+  if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; } 
   // Поправляем шапку на мобильной версии и добавляем подпись про реестр
   var header = document.querySelector('header');
   if (header && !header.dataset.hmaHeaderFixed) {
