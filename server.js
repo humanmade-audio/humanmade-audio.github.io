@@ -28,10 +28,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       const hashBytes = Buffer.from(hash, 'hex');
-      const calendars = [
+            const calendars = [
         'https://opentimestamps.org',
         'https://opentimestamps.org',
       ];
+
 
       let calBuffer = null;
       for (const url of calendars) {
