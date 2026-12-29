@@ -66,6 +66,11 @@
     #hma-cert-section { padding: 14px 12px !important; }
     #hma-cert-section > div { padding: 14px 12px !important; }
   }
+  @media print {
+    body * { visibility: hidden; }
+    #hma-cert-section, #hma-cert-section * { visibility: visible; }
+    #hma-cert-section { position: fixed; left: 0; top: 0; width: 210mm; min-height: 297mm; margin: 0; box-shadow: none !important; border: none !important; }
+  }
 </style>
 </head>
 <body>
