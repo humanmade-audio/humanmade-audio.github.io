@@ -30,7 +30,7 @@ window.HMA_LOCKED_HASH = '';
     pt.selectedIndex = 0;
   }
 
-  // 3. Контроль фиксации в блокчейне и скрытие кнопки печати до оплаты/фиксации
+  // 3. Контроль фиксации в блокчейне, скрытие кнопки печати и памятка про 1-2 часа
   var btn = document.getElementById('cert-print-btn');
   var msg = document.getElementById('cert-activate-msg');
   var actBtn = document.getElementById('cert-activate-btn');
@@ -56,6 +56,8 @@ window.HMA_LOCKED_HASH = '';
   if (window.HMA_LOCKED_HASH && scanHash && scanHash.length === 64 && scanHash !== window.HMA_LOCKED_HASH) {
     window.HMA_LOCKED_HASH = '';
     if (msg) { msg.textContent = ''; msg.style.display = 'none'; }
+    var oldNote = document.getElementById('hma-ots-wait-note');
+    if (oldNote) oldNote.style.display = 'none';
     if (actBtn) {
       actBtn.style.display = 'block';
       actBtn.disabled = false;
@@ -72,6 +74,17 @@ window.HMA_LOCKED_HASH = '';
     if (canPrint && btn.previousElementSibling !== msg) {
       msg.parentNode.insertBefore(btn, msg.nextSibling);
     }
+
+    // Добавляем или показываем памятку про 1-2 часа подтверждения в блокчейне
+    var note = document.getElementById('hma-ots-wait-note');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'hma-ots-wait-note';
+      note.style.cssText = 'margin-top:12px;padding:12px 14px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1;text-align:left;';
+      note.innerHTML = '⏳ <strong style="color:#38bdf8;">Обратите внимание при проверке:</strong> Хэш уже принят календарными серверами OpenTimestamps, а файл <b>.ots</b> сохранён. Окончательная запись в блокчейн Bitcoin происходит при закрытии ближайшего блока — обычно это занимает <b>1–2 часа</b>. Если при проверке на OpenTimestamps.org сейчас отображается статус ожидания (<i>Pending</i>), просто проверьте файл повторно через пару часов.';
+      btn.parentNode.insertBefore(note, btn.nextSibling);
+    }
+    note.style.display = canPrint ? 'block' : 'none';
   }
 
   setTimeout(syncSmartUi, 350);
