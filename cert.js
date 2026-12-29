@@ -69,6 +69,9 @@ document.addEventListener('click', function(e) {
 });
 
 (function stampCovers() {
+  var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
+  if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
+
   var old = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
   for (var j = 0; j < old.length; j++) old[j].remove();
 
@@ -81,15 +84,12 @@ document.addEventListener('click', function(e) {
     var s = img1.width;
     ctx.drawImage(img1, s * 0.51, s * 0.54, s * 0.30, s * 0.30, 0, 0, 200, 200);
 
-
-
     var d = ctx.getImageData(0, 0, 200, 200);
     var px = d.data;
     for (var p = 0; p < px.length; p += 4) {
       var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
       var dist = Math.hypot(x - 100, y - 100);
       if (dist > 82) px[p + 3] = 0;
-
     }
     ctx.putImageData(d, 0, 0);
     var stampUrl = c.toDataURL('image/png');
@@ -99,7 +99,7 @@ document.addEventListener('click', function(e) {
       var st = document.createElement('img');
       st.src = stampUrl;
       st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:74px;height:74px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
+      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:92px;height:92px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
       arts[i].appendChild(st);
     }
   };
