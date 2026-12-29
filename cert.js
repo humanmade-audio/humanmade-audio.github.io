@@ -75,15 +75,16 @@ window.HMA_LOCKED_HASH = '';
       msg.parentNode.insertBefore(btn, msg.nextSibling);
     }
 
-    // Добавляем или показываем памятку про 1-2 часа подтверждения в блокчейне
+        // Показываем памятку про 1-2 часа всегда в блоке Шага 2 (под ссылкой OpenTimestamps)
     var note = document.getElementById('hma-ots-wait-note');
-    if (!note) {
+    if (!note && actBtn) {
       note = document.createElement('div');
       note.id = 'hma-ots-wait-note';
-      note.style.cssText = 'margin-top:12px;padding:12px 14px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1;text-align:left;';
-      note.innerHTML = '⏳ <strong style="color:#38bdf8;">Обратите внимание при проверке:</strong> Хэш уже принят календарными серверами OpenTimestamps, а файл <b>.ots</b> сохранён. Окончательная запись в блокчейн Bitcoin происходит при закрытии ближайшего блока — обычно это занимает <b>1–2 часа</b>. Если при проверке на OpenTimestamps.org сейчас отображается статус ожидания (<i>Pending</i>), просто проверьте файл повторно через пару часов.';
-      btn.parentNode.insertBefore(note, btn.nextSibling);
+      note.style.cssText = 'margin-top:14px;padding:12px 14px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);border-radius:10px;font-size:12.5px;line-height:1.5;color:#cbd5e1;text-align:left;';
+      note.innerHTML = '⏳ <strong style="color:#38bdf8;">Важно при проверке в блокчейне:</strong> После нажатия кнопки файл <b>.ots</b> скачивается сразу, но окончательная запись в блокчейн Bitcoin происходит при закрытии ближайшего блока — обычно это занимает <b>1–2 часа</b>. Если на OpenTimestamps.org сначала отображается статус ожидания (<i>Pending</i>), просто проверьте квитанцию повторно через пару часов.';
+      actBtn.parentNode.appendChild(note);
     }
+
     note.style.display = canPrint ? 'block' : 'none';
   }
 
