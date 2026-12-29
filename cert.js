@@ -75,29 +75,28 @@ document.addEventListener('click', function(e) {
   var img1 = new Image();
   img1.onload = function() {
     var c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
+    c.width = 200; c.height = 200;
     var ctx = c.getContext('2d');
-    ctx.beginPath();
-    ctx.arc(90, 90, 84, 0, Math.PI * 2);
-    ctx.clip();
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.56, s * 0.55, s * 0.30, s * 0.30, 0, 0, 180, 180);
+    ctx.drawImage(img1, s * 0.58, s * 0.57, s * 0.27, s * 0.27, 0, 0, 200, 200);
+
+    var d = ctx.getImageData(0, 0, 200, 200);
+    var px = d.data;
+    for (var p = 0; p < px.length; p += 4) {
+      var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
+      var dist = Math.hypot(x - 100, y - 100);
+      if (dist > 68) px[p + 3] = 0;
+    }
+    ctx.putImageData(d, 0, 0);
     var stampUrl = c.toDataURL('image/png');
 
-    var positions = [
-      '',                      // 1. KAIRO (родная печать уже на фото)
-      'top:8px;right:8px;',    // 2. Silence
-      'top:8px;right:8px;',    // 3. Midnight
-      'bottom:8px;left:8px;'   // 4. The North Wind
-    ];
-
-        var arts = document.querySelectorAll('#releases .rel-art');
+    var arts = document.querySelectorAll('#releases .rel-art');
     for (var i = 1; i < arts.length; i++) {
       var st = document.createElement('img');
       st.src = stampUrl;
       st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;bottom:6px;right:6px;width:76px;height:76px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
+      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:74px;height:74px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
       arts[i].appendChild(st);
     }
   };
