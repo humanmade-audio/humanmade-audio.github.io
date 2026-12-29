@@ -7,7 +7,13 @@ window.HMA_LOCKED_HASH = '';
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
   if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
 
-  // 2. Единая терминология ("сертификат") и роль из Шага 1
+   // Убираем лишние декоративные картинки 3.jpg и 4.jpg (с QR-кодом Base Network)
+  var extraImgs = document.querySelectorAll('img[src="3.jpg"], img[src="4.jpg"]');
+  for (var m = 0; m < extraImgs.length; m++) {
+    var box = extraImgs[m].closest('div');
+    if (box) box.style.display = 'none';
+  }
+// 2. Единая терминология ("сертификат") и роль из Шага 1
   var heroP = document.querySelector('.hero p');
   if (heroP && heroP.innerHTML.indexOf('свидетельство') !== -1) {
     heroP.innerHTML = heroP.innerHTML.replace('официальное свидетельство формата А4', 'официальный сертификат формата А4');
