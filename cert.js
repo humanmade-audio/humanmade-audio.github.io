@@ -79,7 +79,8 @@ document.addEventListener('click', function(e) {
     var ctx = c.getContext('2d');
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.58, s * 0.57, s * 0.27, s * 0.27, 0, 0, 200, 200);
+    ctx.drawImage(img1, s * 0.51, s * 0.56, s * 0.30, s * 0.30, 0, 0, 200, 200);
+
 
     var d = ctx.getImageData(0, 0, 200, 200);
     var px = d.data;
