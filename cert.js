@@ -89,7 +89,7 @@ document.addEventListener('click', function(e) {
     for (var p = 0; p < px.length; p += 4) {
       var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
       var dist = Math.hypot(x - 100, y - 100);
-      if (dist > 82) px[p + 3] = 0;
+      if (dist > 74) px[p + 3] = 0;
     }
     ctx.putImageData(d, 0, 0);
     var stampUrl = c.toDataURL('image/png');
@@ -99,7 +99,7 @@ document.addEventListener('click', function(e) {
       var st = document.createElement('img');
       st.src = stampUrl;
       st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;bottom:2px;right:2px;width:106px;height:106px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
+      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:104px;height:104px;pointer-events:none;z-index:2;';
 
       arts[i].appendChild(st);
     }
