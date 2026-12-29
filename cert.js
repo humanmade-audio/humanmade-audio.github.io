@@ -88,9 +88,12 @@ document.addEventListener('click', function(e) {
   var createBtn = document.getElementById('hma-create-cert-btn');
   if (createBtn) createBtn.textContent = 'Сформировать сертификат А4';
 
-  // 3. Русифицируем подзаголовок в бланке сертификата А4
-  var certSub = document.querySelector('#hma-cert-section p');
-  if (certSub && certSub.textContent.indexOf('Certificate of Authorship') !== -1) {
-    certSub.textContent = 'О фиксации временного приоритета и подлинности исходников';
+    // 3. Делаем двуязычный официальный заголовок и подзаголовок в бланке А4
+  var certBox = document.getElementById('hma-cert-section');
+  if (certBox) {
+    certBox.innerHTML = certBox.innerHTML
+      .replace('СЕРТИФИКАТ ПОДЛИННОСТИ', 'СЕРТИФИКАТ ПОДЛИННОСТИ / CERTIFICATE OF AUTHORSHIP')
+      .replace('Certificate of Authorship &amp; Bitcoin Blockchain Timestamp', 'О фиксации временного приоритета и подлинности исходников · Bitcoin Blockchain Timestamp')
+      .replace('Certificate of Authorship & Bitcoin Blockchain Timestamp', 'О фиксации временного приоритета и подлинности исходников · Bitcoin Blockchain Timestamp');
   }
-})();
+
