@@ -1,36 +1,33 @@
 window.HMA_LOCKED_HASH = '';
 
 (function syncSmartUi() {
-  // 1. Чистка витрины 4 ролей и сдвиг бейджа KAIRO
+  // 1. Чистим витрину 4 ролей и сдвигаем бейдж KAIRO
   var oldStamps = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
   for (var j = 0; j < oldStamps.length; j++) oldStamps[j].remove();
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
   if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
 
-     // Убираем только сами декоративные картинки 3.jpg и 4.jpg, не трогая блоки вокруг них
+  // 2. Прячем только лишние декоративные картинки 3.jpg и 4.jpg
   var extraImgs = document.querySelectorAll('img[src="3.jpg"], img[src="4.jpg"]');
   for (var m = 0; m < extraImgs.length; m++) {
     extraImgs[m].style.display = 'none';
   }
 
-// 2. Единая терминология ("сертификат") и роль из Шага 1
+  // 3. Единая терминология ("сертификат") и "начитка" для поэта
   var heroP = document.querySelector('.hero p');
   if (heroP && heroP.innerHTML.indexOf('свидетельство') !== -1) {
     heroP.innerHTML = heroP.innerHTML.replace('официальное свидетельство формата А4', 'официальный сертификат формата А4');
   }
-   // Заменяем "напевка/напевку" на "начитка/начитку" во всех блоках страницы
-  var mainEl = document.body;
-  if (mainEl && (mainEl.innerHTML.indexOf('напевка') !== -1 || mainEl.innerHTML.indexOf('напевку') !== -1)) {
-    var nodes = document.querySelectorAll('#releases .rel-meta, #scanner div, #scanner p, #scanner span, div, p, span');
-    for (var n = 0; n < nodes.length; n++) {
-      if (nodes[n].children.length === 0 && nodes[n].textContent.indexOf('напевк') !== -1) {
-        nodes[n].textContent = nodes[n].textContent
-          .replace('напевку', 'начитку')
-          .replace('напевка', 'начитка');
-      }
+  var nodes = document.querySelectorAll('div, p, span');
+  for (var n = 0; n < nodes.length; n++) {
+    if (nodes[n].children.length === 0 && nodes[n].textContent.indexOf('напевк') !== -1) {
+      nodes[n].textContent = nodes[n].textContent
+        .replace('напевку', 'начитку')
+        .replace('напевка', 'начитка');
     }
   }
- var pt = document.getElementById('hma-proof-type');
+
+  var pt = document.getElementById('hma-proof-type');
   var role = document.getElementById('hma-role-select');
   var createBtn = document.getElementById('hma-create-cert-btn');
   if (createBtn && createBtn.textContent.indexOf('свидетельство') !== -1) {
@@ -48,7 +45,7 @@ window.HMA_LOCKED_HASH = '';
     pt.selectedIndex = 0;
   }
 
-  // 3. Памятка про 1-2 часа подтверждения в блокчейне Bitcoin
+  // 4. Памятка про 1-2 часа подтверждения в блокчейне Bitcoin
   var actBtn = document.getElementById('cert-activate-btn');
   if (!actBtn) {
     var allBtns = document.querySelectorAll('button');
@@ -67,7 +64,7 @@ window.HMA_LOCKED_HASH = '';
     actBtn.parentNode.appendChild(note);
   }
 
-  // 4. Убираем несуществующий @humanmade_support из подвала и ведём кнопки тарифов на сканер
+  // 5. Бета-режим в тарифах и чистый подвал
   var footer = document.querySelector('footer');
   if (footer && footer.innerHTML.indexOf('@humanmade_support') !== -1) {
     footer.innerHTML = footer.innerHTML.replace('Поддержка и заявки: @humanmade_support · support@humanmade-audio.ru', 'Открытый бета-запуск · Все фиксации в блокчейне временно бесплатны');
@@ -87,7 +84,7 @@ window.HMA_LOCKED_HASH = '';
     }
   }
 
-  // 5. Контроль фиксации и показ кнопки печати А4 только после отправки хэша
+  // 6. Контроль фиксации и показ кнопки печати А4 только после отправки хэша
   var btn = document.getElementById('cert-print-btn');
   var msg = document.getElementById('cert-activate-msg');
   var uci = document.getElementById('cert-user-contact');
@@ -115,7 +112,7 @@ window.HMA_LOCKED_HASH = '';
     if (actBtn) {
       actBtn.style.display = 'block';
       actBtn.disabled = false;
-      actBtn.textContent = 'Зафиксировать в блокчейне (3 бесплатно)';
+      actBtn.textContent = 'Зафиксировать в блокчейне';
     }
     if (uci) uci.style.display = 'block';
     if (trInput) trInput.disabled = false;
