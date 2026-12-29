@@ -6,6 +6,23 @@ window.HMA_LOCKED_HASH = '';
   for (var j = 0; j < oldStamps.length; j++) oldStamps[j].remove();
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
   if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
+  // Поправляем шапку на мобильной версии и добавляем подпись про реестр
+  var header = document.querySelector('header');
+  if (header && !header.dataset.hmaHeaderFixed) {
+    header.dataset.hmaHeaderFixed = '1';
+    var logo = header.querySelector('div, a');
+    var hBtn = header.querySelector('a[href*="scanner"], button');
+    if (logo) {
+      logo.style.cssText = 'display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;';
+      logo.innerHTML = '<span style="font-weight:800;font-size:15px;letter-spacing:0.3px;">🛡️ HUMAN-MADE <span style="color:#f59e0b;">AUDIO</span></span><span style="font-size:10.5px;color:#94a3b8;font-weight:500;margin-top:2px;">Криптографический реестр авторства</span>';
+    }
+    if (hBtn && window.innerWidth < 600) {
+      hBtn.textContent = 'Зафиксировать';
+      hBtn.style.padding = '9px 12px';
+      hBtn.style.fontSize = '13px';
+      hBtn.style.whiteSpace = 'nowrap';
+    }
+  }
 
   // 2. Прячем только лишние декоративные картинки 3.jpg и 4.jpg
   var extraImgs = document.querySelectorAll('img[src="3.jpg"], img[src="4.jpg"]');
