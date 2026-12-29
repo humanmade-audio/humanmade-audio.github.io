@@ -99,7 +99,8 @@ document.addEventListener('click', function(e) {
       var st = document.createElement('img');
       st.src = stampUrl;
       st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:92px;height:92px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
+      st.style.cssText = 'position:absolute;bottom:2px;right:2px;width:106px;height:106px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
+
       arts[i].appendChild(st);
     }
   };
