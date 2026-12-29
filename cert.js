@@ -7,6 +7,7 @@ window.HMA_LOCKED_HASH = '';
   if (createBtn && createBtn.textContent.indexOf('свидетельство') !== -1) {
     createBtn.textContent = 'Сформировать сертификат А4';
   }
+
   // Прячем ручной селектор и автоматически подставляем статус из Шага 1
   if (pt && role) {
     pt.style.display = 'none';
@@ -48,7 +49,11 @@ window.HMA_LOCKED_HASH = '';
   if (window.HMA_LOCKED_HASH && scanHash && scanHash.length === 64 && scanHash !== window.HMA_LOCKED_HASH) {
     window.HMA_LOCKED_HASH = '';
     if (msg) { msg.textContent = ''; msg.style.display = 'none'; }
-    if (actBtn) { actBtn.style.display = 'block'; actBtn.disabled = false; actBtn.textContent = 'Зафиксировать в блокчейне (3 бесплатно)'; }
+    if (actBtn) {
+      actBtn.style.display = 'block';
+      actBtn.disabled = false;
+      actBtn.textContent = 'Зафиксировать в блокчейне (3 бесплатно)';
+    }
     if (uci) uci.style.display = 'block';
     if (trInput) trInput.disabled = false;
     if (arInput) arInput.disabled = false;
@@ -68,46 +73,24 @@ document.addEventListener('click', function(e) {
   if (e.target && e.target.id === 'cert-print-btn') window.print();
 });
 
-(function stampCovers() {
+(function polishSiteStep1() {
+  // 1. Убираем вырезанную печать с 3 карточек и сдвигаем бейдж на KAIRO
+  var old = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
+  for (var j = 0; j < old.length; j++) old[j].remove();
   var firstTag = document.querySelector('#releases .rel-card:first-child .rel-tag');
   if (firstTag) { firstTag.style.left = 'auto'; firstTag.style.right = '10px'; }
 
-  var old = document.querySelectorAll('#releases .rel-art div, #releases .hma-auto-stamp');
-  for (var j = 0; j < old.length; j++) old[j].remove();
+  // 2. Меняем слово "свидетельство" на "сертификат" в первом экране и на кнопке
+  var heroP = document.querySelector('.hero p');
+  if (heroP && heroP.innerHTML.indexOf('свидетельство') !== -1) {
+    heroP.innerHTML = heroP.innerHTML.replace('официальное свидетельство формата А4', 'официальный сертификат формата А4');
+  }
+  var createBtn = document.getElementById('hma-create-cert-btn');
+  if (createBtn) createBtn.textContent = 'Сформировать сертификат А4';
 
-  var img1 = new Image();
-  img1.onload = function() {
-    var c = document.createElement('canvas');
-    c.width = 200; c.height = 200;
-    var ctx = c.getContext('2d');
-    ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
-    var s = img1.width;
-    ctx.drawImage(img1, s * 0.49, s * 0.54, s * 0.32, s * 0.32, 0, 0, 200, 200);
-
-    var d = ctx.getImageData(0, 0, 200, 200);
-    var px = d.data;
-    for (var p = 0; p < px.length; p += 4) {
-      var idx = p / 4, x = idx % 200, y = Math.floor(idx / 200);
-      var dist = Math.hypot(x - 106, y - 100);
-      var isRibbon = (y > 92 && y < 126 && x > 4 && x < 198 && (px[p] + px[p+1] + px[p+2] > 65));
-      if (dist > 72 && !isRibbon) px[p + 3] = 0;
-    }
-    ctx.putImageData(d, 0, 0);
-    var stampUrl = c.toDataURL('image/png');
-
-    var arts = document.querySelectorAll('#releases .rel-art');
-    for (var i = 1; i < arts.length; i++) {
-      var st = document.createElement('img');
-      st.src = stampUrl;
-      st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;bottom:4px;right:4px;width:104px;height:104px;pointer-events:none;z-index:2;';
-      arts[i].appendChild(st);
-    }
-  };
-  img1.src = '1.jpg';
+  // 3. Русифицируем подзаголовок в бланке сертификата А4
+  var certSub = document.querySelector('#hma-cert-section p');
+  if (certSub && certSub.textContent.indexOf('Certificate of Authorship') !== -1) {
+    certSub.textContent = 'О фиксации временного приоритета и подлинности исходников';
+  }
 })();
-
-
-
-
-
