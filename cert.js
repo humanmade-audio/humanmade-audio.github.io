@@ -92,17 +92,18 @@ document.addEventListener('click', function(e) {
       'bottom:8px;left:8px;'   // 4. The North Wind
     ];
 
-    var arts = document.querySelectorAll('#releases .rel-art');
+        var arts = document.querySelectorAll('#releases .rel-art');
     for (var i = 1; i < arts.length; i++) {
       var st = document.createElement('img');
       st.src = stampUrl;
       st.className = 'hma-auto-stamp';
-      st.style.cssText = 'position:absolute;' + positions[i] + 'width:54px;height:54px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.85);pointer-events:none;z-index:2;';
+      st.style.cssText = 'position:absolute;bottom:6px;right:6px;width:76px;height:76px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));pointer-events:none;z-index:2;';
       arts[i].appendChild(st);
     }
   };
   img1.src = '1.jpg';
 })();
+
 
 
 
