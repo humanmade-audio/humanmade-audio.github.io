@@ -12,7 +12,19 @@ window.HMA_LOCKED_HASH = '';
   if (heroP && heroP.innerHTML.indexOf('свидетельство') !== -1) {
     heroP.innerHTML = heroP.innerHTML.replace('официальное свидетельство формата А4', 'официальный сертификат формата А4');
   }
-  var pt = document.getElementById('hma-proof-type');
+   // Заменяем "напевка/напевку" на "начитка/начитку" во всех блоках страницы
+  var mainEl = document.body;
+  if (mainEl && (mainEl.innerHTML.indexOf('напевка') !== -1 || mainEl.innerHTML.indexOf('напевку') !== -1)) {
+    var nodes = document.querySelectorAll('#releases .rel-meta, #scanner div, #scanner p, #scanner span, div, p, span');
+    for (var n = 0; n < nodes.length; n++) {
+      if (nodes[n].children.length === 0 && nodes[n].textContent.indexOf('напевк') !== -1) {
+        nodes[n].textContent = nodes[n].textContent
+          .replace('напевку', 'начитку')
+          .replace('напевка', 'начитка');
+      }
+    }
+  }
+ var pt = document.getElementById('hma-proof-type');
   var role = document.getElementById('hma-role-select');
   var createBtn = document.getElementById('hma-create-cert-btn');
   if (createBtn && createBtn.textContent.indexOf('свидетельство') !== -1) {
