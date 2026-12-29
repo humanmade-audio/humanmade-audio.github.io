@@ -81,7 +81,8 @@ document.addEventListener('click', function(e) {
     ctx.clip();
     ctx.filter = 'hue-rotate(55deg) saturate(1.15)';
     var s = img1.width;
-    ctx.drawImage(img1, s * 0.56, s * 0.55, s * 0.30, s * 0.30, 0, 0, 180, 180);
+    ctx.drawImage(img1, s * 0.59, s * 0.58, s * 0.23, s * 0.23, 0, 0, 180, 180);
+
     var stampUrl = c.toDataURL('image/png');
 
     var arts = document.querySelectorAll('#releases .rel-art');
