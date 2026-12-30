@@ -1,3 +1,13 @@
+(function() {
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (typeof url === 'string' && url.indexOf('stamp') !== -1) {
+      url = 'https://' + 'hma-ots-radmuzin.msk1.amvera.tech/';
+    }
+    return origFetch.call(this, url, opts);
+  };
+})();
+
 window.HMA_LOCKED_HASH = '';
 
 (function syncSmartUi() {
