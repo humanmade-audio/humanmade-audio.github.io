@@ -156,7 +156,8 @@ async function handleUpdate(u) {
       const hashBuf = crypto.createHash('sha256').update(fileBuf).digest();
       const hashHex = hashBuf.toString('hex');
       const otsBuf = await stampHash(hashBuf);
-      const fName = (fileObj.file_name || 'track_' + Date.now()).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fName = (fileObj.file_name || 'track_' + Date.now()).replace(/[\\/:*?"<>|\r\n]/g, '_');
+
       const cap = isRu
         ? `✅ Квитанция OpenTimestamps готова!\n\nSHA-256:\n${hashHex}\n\nПодтверждает существование файла не позднее текущего момента (ст. 5(2) Бернской конвенции).\nПечать сертификата А4: ${SITE_URL}`
         : `✅ OpenTimestamps receipt ready!\n\nSHA-256:\n${hashHex}\n\nProves file existence no later than now (Berne Convention Art. 5(2)).\nPrint A4 Certificate: ${SITE_URL}`;
