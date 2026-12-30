@@ -112,6 +112,31 @@ function sendOtsDocument(chatId, otsBuf, fileName, caption) {
 }
 
 async function handleUpdate(u) {
+  const cb = u.callback_query;
+  if (cb && cb.message) {
+    const cId = cb.message.chat.id;
+    const ru = cb.from && cb.from.language_code === 'ru';
+    await tgCall('answerCallbackQuery', { callback_query_id: cb.id });
+    if (cb.data === 'law') {
+      await tgCall('sendMessage', {
+        chat_id: cId,
+        parse_mode: 'HTML',
+        text: ru
+          ? `⚖️ <b>Юридическая сила (181 страна мира)</b>\n\n• По <b>ст. 5(2) Бернской конвенции</b> авторское право возникает автоматически в момент создания произведения и не требует госрегистрации.\n• В спорах решающее значение имеет <b>приоритет во времени</b>.\n• Криптографическая квитанция <code>.ots</code> в блокчейне Bitcoin математически доказывает существование ваших исходников на конкретную дату и не может быть подделана задним числом.`
+          : `⚖️ <b>Legal Validity (181 Countries)</b>\n\n• Under <b>Berne Convention Art. 5(2)</b>, copyright arises automatically upon creation without formalities.\n• In disputes, <b>proof of prior existence</b> is decisive.\n• A Bitcoin OpenTimestamps (<code>.ots</code>) receipt mathematically proves your source files existed at a specific date and cannot be backdated.`
+      });
+    } else if (cb.data === 'verify') {
+      await tgCall('sendMessage', {
+        chat_id: cId,
+        parse_mode: 'HTML',
+        text: ru
+          ? `🔍 <b>Как проверить квитанцию .ots</b>\n\n1. Сохраните полученный файл <code>.ots</code> и ваш оригинальный файл.\n2. Откройте независимый портал <b>opentimestamps.org</b>.\n3. Перетащите туда файл <code>.ots</code> и оригинал — система сверит хэш с блоком Bitcoin.\n\n⏳ <i>Примечание: окончательное подтверждение в блоке Bitcoin занимает 1–2 часа после создания квитанции.</i>`
+          : `🔍 <b>How to Verify Your .ots Receipt</b>\n\n1. Keep your <code>.ots</code> receipt together with your exact original file.\n2. Open the independent portal <b>opentimestamps.org</b>.\n3. Drop both files to verify the anchor in the Bitcoin blockchain.\n\n⏳ <i>Note: Final Bitcoin block confirmation takes ~1–2 hours after timestamping.</i>`
+      });
+    }
+    return;
+  }
+
   const msg = u.message;
   if (!msg || !msg.chat) return;
   const chatId = msg.chat.id;
@@ -146,11 +171,27 @@ async function handleUpdate(u) {
   }
 
   const reply = isRu
-    ? `🛡️ Human-Made Audio — автономный бот криптографической фиксации.\n\n• Отправьте сюда аудиофайл, текст или .zip архив — я сразу верну квитанцию .ots и SHA-256 хэш.\n• По ст. 5(2) Бернской конвенции авторское право возникает при создании произведения без формальностей, а .ots подтверждает время существования исходников.\n• Сформировать и распечатать официальный сертификат А4 (Zero-Knowledge, без загрузки файлов на сервер): ${SITE_URL}`
-    : `🛡️ Human-Made Audio — autonomous cryptographic timestamping bot.\n\n• Send an audio file, lyrics, or .zip archive here to get an instant .ots receipt and SHA-256 hash.\n• Under Berne Convention Art. 5(2), copyright arises automatically upon creation, while .ots proves data existence at a specific time.\n• Generate & print your A4 Certificate (Zero-Knowledge, files stay in your browser): ${SITE_URL}`;
+    ? `🛡️ <b>HUMAN-MADE AUDIO</b>\n<i>Криптографический реестр авторского права</i>\n\nЗафиксируйте существование трека, текста или архива исходников в блокчейне <b>Bitcoin</b> за 3 секунды.\n\n<b>Два способа фиксации:</b>\n1️⃣ <b>Прямо здесь:</b> отправьте аудио, текст или <code>.zip</code> в этот чат — я сразу вычислю <b>SHA-256</b> и пришлю квитанцию <code>.ots</code>.\n2️⃣ <b>На сайте (Zero-Knowledge):</b> если не хотите отправлять файлы в сеть, посчитайте хэш локально в браузере и распечатайте <b>сертификат А4</b>.\n\n👇 <i>Пришлите файл сюда или выберите раздел:</i>`
+    : `🛡️ <b>HUMAN-MADE AUDIO</b>\n<i>Cryptographic Copyright Registry</i>\n\nAnchor the existence of your track, lyrics, or source archive in the <b>Bitcoin</b> blockchain in 3 seconds.\n\n<b>Two ways to timestamp:</b>\n1️⃣ <b>Right here:</b> send an audio file, lyrics, or <code>.zip</code> to this chat — I will compute its <b>SHA-256</b> and return an <code>.ots</code> receipt.\n2️⃣ <b>On the Website (Zero-Knowledge):</b> keep files 100% offline in your browser and print an official <b>A4 Certificate</b>.\n\n👇 <i>Send a file here or choose an option:</i>`;
 
-  await tgCall('sendMessage', { chat_id: chatId, text: reply });
+  const keyboard = {
+    inline_keyboard: [
+      [{ text: isRu ? '🌐 Открыть сайт и создать сертификат А4' : '🌐 Open Website & A4 Certificate', url: SITE_URL }],
+      [
+        { text: isRu ? '⚖️ Юридическая сила' : '⚖️ Legal Validity', callback_data: 'law' },
+        { text: isRu ? '🔍 Проверка .ots' : '🔍 Verify .ots', callback_data: 'verify' }
+      ]
+    ]
+  };
+
+  await tgCall('sendMessage', {
+    chat_id: chatId,
+    text: reply,
+    parse_mode: 'HTML',
+    reply_markup: keyboard
+  });
 }
+
 
 let offset = 0;
 async function pollTelegram() {
