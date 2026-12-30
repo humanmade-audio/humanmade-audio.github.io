@@ -5,7 +5,8 @@ import crypto from 'node:crypto';
 const PORT = process.env.PORT || 3000;
 const CALENDAR_URL = process.env.CALENDAR_URL || 'https://opentimestamps.org';
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const SITE_URL = 'https://github.io';
+const SITE_URL = 'https://' + 'humanmade-audio' + '.github.io/';
+
 
 function stampHash(hashBuf) {
   return new Promise((resolve, reject) => {
@@ -69,14 +70,16 @@ function tgCall(method, payload) {
 }
 
 function downloadTgFile(filePath) {
+  const fileUrl = 'https://' + 'api.telegram.org' + '/file/bot' + BOT_TOKEN + '/' + filePath;
   return new Promise((resolve, reject) => {
-    https.get(`https://telegram.org{BOT_TOKEN}/${filePath}`, (res) => {
+    https.get(fileUrl, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => resolve(Buffer.concat(chunks)));
     }).on('error', reject);
   });
 }
+
 
 function sendOtsDocument(chatId, otsBuf, fileName, caption) {
   return new Promise((resolve, reject) => {
