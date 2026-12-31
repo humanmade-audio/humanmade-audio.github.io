@@ -104,3 +104,10 @@
       '<a href="' + BOT_LINK + '" target="_blank" style="color:#f59e0b;font-weight:700;text-decoration:none;">' + BOT_HANDLE + '</a>';
   }
 })();
+document.querySelectorAll('header div, header p, header span, main > section:first-of-type p, .subtitle').forEach(function (el) {
+  if (el.textContent && el.textContent.indexOf('Криптографический реестр авторского права') !== -1 && el.children.length === 0) {
+    el.style.textAlign = 'center';
+    el.style.width = '100%';
+    el.style.display = 'block';
+  }
+});
