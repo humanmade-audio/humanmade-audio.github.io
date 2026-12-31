@@ -1,5 +1,5 @@
 (function () {
-  var GATEWAY_URL = 'https://amvera.tech';
+  var GATEWAY_URL = 'https://' + 'hma-ots-radmuzin.msk1.amvera.tech/digest';
   var BOT_HANDLE = '@humanmade_supportbot';
   var BOT_LINK = 'https://' + 't.me/' + 'humanmade_supportbot';
 
@@ -85,7 +85,7 @@
     }
   }
 
-  // 5. Проверка Magic Bytes + расчёт SHA-256 + блокчейн-фиксация и печатный сертификат А4
+  // 5. Проверка Magic Bytes + расчёт SHA-256 + блокчейн-фиксация и сертификат А4
   var currentWork = null;
 
   function checkMagicBytes(buf) {
@@ -117,7 +117,7 @@
     }
     return {
       ok: false,
-      msg: 'Одиночный MP3/OGG или голый TXT не подтверждают авторство (легко генерируются ИИ).\n\nЗагрузите фото рукописи (JPG/PNG), студийный WAV/FLAC/MIDI или ZIP-архив с проектом DAW / стемами.'
+      msg: 'Одиночный MP3/OGG или голый TXT не подтверждают авторство. Загрузите фото рукописи (JPG/PNG), студийный WAV/FLAC/MIDI или ZIP-архив с проектом DAW / стемами.'
     };
   }
 
@@ -144,7 +144,7 @@
           e.stopImmediatePropagation();
           fileInput.value = '';
           currentWork = null;
-          alert('⛔️ Сертификация отклонена:\n\n' + res.msg);
+          alert('Сертификация отклонена: ' + res.msg);
           return;
         }
         var digest = await crypto.subtle.digest('SHA-256', ev.target.result);
@@ -176,15 +176,15 @@
     var certId = 'HMA-' + work.hashHex.slice(0, 8).toUpperCase();
     var w = window.open('', '_blank');
     if (!w) {
-      alert('Разрешите всплывающие окна в браузере, чтобы открыть печатный сертификат А4.');
+      alert('Разрешите всплывающие окна, чтобы открыть печатный сертификат А4.');
       return;
     }
-    w.document.write(
-      '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Сертификат ' + certId + '</title>' +
-      '<style>body{font-family:Georgia,serif;background:#f3f4f6;margin:0;padding:20px;}' +
-      '.page{max-width:780px;margin:0 auto;background:#fff;border:6px double #b45309;padding:40px 44px;box-shadow:0 10px 30px rgba(0,0,0,0.12);color:#111827;}' +
-      '.top{text-align:center;border-bottom:2px solid #d97706;padding-bottom:18px;margin-bottom:24px;}' +
-      '.brand{font-size:14px;letter-spacing:3px;color:#b45309;font-weight:bold;text-transform:uppercase;}' +
-      'h1{font-size:26px;margin:10px 0 6px;letter-spacing:1px;}' +
-      '.sub{font-size:13px;color:#4b5563;}' +
-
+    var doc = w.document;
+    doc.open();
+    doc.write('<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ' + certId + '</title></head><body style="font-family:Georgia,serif;background:#f3f4f6;padding:20px;"></body></html>');
+    doc.close();
+    var box = doc.createElement('div');
+    box.style.cssText = 'max-width:760px;margin:0 auto;background:#fff;border:6px double #b45309;padding:36px 40px;color:#111827;';
+    box.innerHTML =
+      '<div style="text-align:center;border-bottom:2px solid #d97706;padding-bottom:16px;margin-bottom:20px;">' +
+        '<div style="font-size:13px;letter-spacing:2px;color:#b45309;font-weight:bold;">🛡️ HUMAN-MADE AUDIO · РЕЕСТР АВТОРСКОГО ПРАВА</div>' +
