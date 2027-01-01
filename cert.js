@@ -220,6 +220,39 @@
     }, true);
   }
 
+   if (b2 && !document.getElementById('hma-label-verify')) {
+    var c2v = b2.closest('div');
+    var vb = el('div', 'margin-top:16px;padding:14px;border-radius:12px;background:rgba(17,24,39,0.85);border:1px solid rgba(245,158,11,0.3);text-align:left;');
+    vb.id = 'hma-label-verify';
+    vb.appendChild(el('div', 'font-weight:700;font-size:14px;color:#fff;margin-bottom:4px;', '🔍 Проверка подлинности (для лейблов и заказчиков)'));
+    vb.appendChild(el('div', 'font-size:12px;color:#9ca3af;margin-bottom:10px;', 'Вставьте SHA-256 хэш из сертификата и выберите исходный файл автора:'));
+    var vh = document.createElement('input'); vh.type = 'text'; vh.placeholder = 'Вставьте 64-значный SHA-256 хэш...';
+    vh.style.cssText = 'width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:#0b0e14;color:#fbbf24;font-family:monospace;font-size:11.5px;margin-bottom:8px;';
+    var vf = document.createElement('input'); vf.type = 'file'; vf.style.display = 'none';
+    var vbtn = el('button', 'width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(59,130,246,0.5);background:rgba(59,130,246,0.18);color:#93c5fd;font-weight:700;font-size:12.5px;cursor:pointer;', 'Выбрать файл автора для сверки хэша');
+    vbtn.type = 'button';
+    var vres = el('div', 'margin-top:8px;font-size:12px;font-weight:700;');
+    vb.appendChild(vh); vb.appendChild(vf); vb.appendChild(vbtn); vb.appendChild(vres);
+    if (c2v && c2v.parentNode) {
+      c2v.parentNode.insertBefore(vb, c2v.nextSibling);
+      vbtn.addEventListener('click', function () { vf.click(); });
+      vf.addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0], th = (vh.value || '').trim().toLowerCase();
+        if (!f) return;
+        if (th.length !== 64) { vres.style.color = '#fbbf24'; vres.textContent = '⚠️ Сначала вставьте 64-значный SHA-256 хэш выше.'; vf.value = ''; return; }
+        var r = new FileReader();
+        r.onload = async function (ev) {
+          var dig = await crypto.subtle.digest('SHA-256', ev.target.result);
+          var hex = Array.from(new Uint8Array(dig)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+          vres.style.color = hex === th ? '#34d399' : '#f87171';
+          vres.textContent = hex === th ? '✅ СОВПАДЕНИЕ 100%: файл подлинный и не изменялся!' : '⛔️ НЕ СОВПАДАЕТ: файл был изменён.';
+          vf.value = '';
+        };
+        r.readAsArrayBuffer(f);
+      });
+    }
+  }
+
   var ft = document.querySelector('footer');
   if (ft) {
     ft.textContent = '';
