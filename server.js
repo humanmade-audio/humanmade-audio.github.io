@@ -5,7 +5,7 @@ import crypto from 'crypto';
 const PORT = process.env.PORT || 80;
 const TOKEN = process.env.BOT_TOKEN;
 const SITE = 'https://' + 'humanmade-audio.github.io/';
-const LOGO = SITE + 'logo-gold.jpg';
+const LOGO = SITE + 'logo-gold.jpg?v=2';
 const mem = new Map();
 const words = (s) => (s || '').toLowerCase().match(/[а-яёa-z]{3,}/g) || [];
 
