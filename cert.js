@@ -190,6 +190,8 @@
     var nt = el('div', 'margin-top:12px;padding:10px;border-radius:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.35);color:#dbeafe;font-size:12px;text-align:left;', '⏳ Запись хэша в блок Bitcoin занимает 1–2 часа. Если проверить .ots на OpenTimestamps.org сразу, будет статус ожидания (Pending) — проверьте через 1–2 часа. Храните исходник и .ots вместе.');
     if (c2) {
       c2.appendChild(nt);
+      c2.querySelectorAll('img').forEach(function (im) { im.style.display = 'none'; });
+
       var nx = c2.nextElementSibling;
       while (nx) {
         if (nx.querySelector('img') && !/Neon Horizon|Silence|Beatsmith Pro|North Wind|Прозрачные тарифы/i.test(nx.innerText || '')) {
