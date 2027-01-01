@@ -7,14 +7,18 @@ const TOKEN = process.env.BOT_TOKEN;
 const SITE = 'https://' + 'humanmade-audio.github.io/';
 const LOGO = SITE + 'logo-gold.jpg?v=2';
 let logoDataUri = LOGO;
-https.get('https://githubusercontent.com', (r) => {
-  const c = new Array();
-  r.on('data', (d) => c.push(d));
-  r.on('end', () => {
-    const b = Buffer.concat(c);
-    if (b.length > 1000) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
-  });
-}).on('error', () => {});
+function loadLogo(u) {
+  https.get(u, (r) => {
+    if (r.statusCode > 300 && r.statusCode < 400 && r.headers.location) return loadLogo(r.headers.location);
+    const c = new Array();
+    r.on('data', (d) => c.push(d));
+    r.on('end', () => {
+      const b = Buffer.concat(c);
+      if (b.length > 1000) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
+    });
+  }).on('error', () => {});
+}
+loadLogo(LOGO);
 
 
 function buildCertHtml(d) {
