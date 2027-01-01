@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "tesseract.js": "^5.1.1"
   }
 }
-
