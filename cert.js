@@ -47,8 +47,16 @@
   function fixText() {
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
     while ((n = w.nextNode())) {
-      if (n.nodeValue && /напевк/i.test(n.nodeValue)) {
-        n.nodeValue = n.nodeValue.replace(/напевку/gi, 'начитку').replace(/напевка/gi, 'начитка');
+      if (n.nodeValue) {
+        if (/напевк/i.test(n.nodeValue)) {
+          n.nodeValue = n.nodeValue.replace(/напевку/gi, 'начитку').replace(/напевка/gi, 'начитка');
+        }
+        if (/свидетельств/i.test(n.nodeValue)) {
+          n.nodeValue = n.nodeValue
+            .replace(/Свидетельство/g, 'Сертификат')
+            .replace(/свидетельство/g, 'сертификат')
+            .replace(/СВИДЕТЕЛЬСТВО/g, 'СЕРТИФИКАТ');
+        }
       }
     }
   }
@@ -81,6 +89,7 @@
     }
   });
 })();
+
 (function () {
   var GW = 'https://' + 'hma-ots-radmuzin.msk1.amvera.tech/digest';
   var BOT = '@humanmade_supportbot';
