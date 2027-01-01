@@ -148,52 +148,171 @@
     var vf = document.createElement('input'); vf.type = 'file'; vf.style.display = 'none';
     var vbtn = el('button', 'width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(59,130,246,0.5);background:rgba(59,130,246,0.18);color:#93c5fd;font-weight:700;font-size:12.5px;cursor:pointer;', 'Выбрать файл автора для сверки хэша');
     vbtn.type = 'button';
-    var vres = el('div', 'margin-top:8px;font-size:12px;font-weight:700;');
-    vb.appendChild(vh); vb.appendChild(vf); vb.appendChild(vbtn); vb.appendChild(vres);
-    if (c2 && c2.parentNode) {
-      c2.parentNode.insertBefore(vb, c2.nextSibling);
-      var nx = vb.nextElementSibling;
-      while (nx) {
-        if (nx.querySelector('img') && !/Neon Horizon|Silence|Beatsmith Pro|North Wind|Прозрачные тарифы/i.test(nx.innerText || '')) { nx.style.display = 'none'; break; }
-        nx = nx.nextElementSibling;
-      }
-      vbtn.addEventListener('click', function () { vf.click(); });
-      vf.addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0], th = (vh.value || '').trim().toLowerCase();
-        if (!f) return;
-        if (th.length !== 64) { vres.style.color = '#fbbf24'; vres.textContent = '⚠️ Сначала вставьте 64-значный SHA-256 хэш выше.'; vf.value = ''; return; }
-        var r = new FileReader();
-        r.onload = async function (ev) {
-          var dig = await crypto.subtle.digest('SHA-256', ev.target.result);
-          var hex = Array.from(new Uint8Array(dig)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-          vres.style.color = hex === th ? '#34d399' : '#f87171';
-          vres.textContent = hex === th ? '✅ СОВПАДЕНИЕ 100%: файл подлинный и не изменялся!' : '⛔️ НЕ СОВПАДАЕТ: файл был изменён.';
-          vf.value = '';
-        };
-        r.readAsArrayBuffer(f);
-      });
+(function () {
+  var GW = 'https://' + 'hma-ots-radmuzin.msk1.amvera.tech/digest';
+  var BOT = '@humanmade_supportbot';
+  var LINK = 'https://' + 't.me/' + 'humanmade_supportbot';
+  var OCR_CDN = 'https://' + 'cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  function el(t, c, s) {
+    var d = document.createElement(t);
+    if (c) d.style.cssText = c;
+    if (s) d.textContent = s;
+    return d;
+  }
+
+  var inp = document.querySelector('input[type="file"]');
+  var b2 = null, pBtn = null;
+  document.querySelectorAll('button').forEach(function (b) {
+    var t = b.textContent || '';
+    if (t.indexOf('Зафиксировать в блокчейне') > -1) b2 = b;
+    if (t.indexOf('Печать / Сохранить сертификат') > -1) { pBtn = b; b.style.display = 'none'; }
+  });
+
+  var fileApproved = false;
+  var currentHex = '';
+  var currentName = '';
+
+  if (inp && !document.getElementById('hma-memo')) {
+    var m = el('div', 'margin:12px 0;padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);color:#e5e7eb;font-size:12.5px;line-height:1.55;text-align:left;');
+    m.id = 'hma-memo';
+    m.appendChild(el('div', 'font-weight:700;color:#fbbf24;margin-bottom:4px;', '📌 Памятка по исходникам (0 байт на сервер):'));
+    m.appendChild(el('div', '', '• Приватность: хэш SHA-256 считается локально в вашем браузере.'));
+    m.appendChild(el('div', '', '• Принимаются: фото рукописей (JPG/PNG), студийные WAV/FLAC/MIDI и ZIP с проектами DAW.'));
+    var dz = inp.closest('div');
+    if (dz && dz.parentNode) dz.parentNode.insertBefore(m, dz);
+
+    // Блок OCR-сверки текста и фото рукописи для поэтов
+    var ocrBox = el('div', 'display:none;margin:12px 0;padding:12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#d1fae5;font-size:12.5px;text-align:left;');
+    ocrBox.id = 'hma-ocr-box';
+    ocrBox.appendChild(el('div', 'font-weight:700;color:#34d399;margin-bottom:4px;', '📝 Обязательная OCR-сверка текста с фото рукописи:'));
+    ocrBox.appendChild(el('div', 'margin-bottom:8px;font-size:12px;', 'Загрузите фото рукописи этого же стихотворения — ИИ-сканер в браузере сверит слова на фото с вашим текстом:'));
+    var ocrInp = document.createElement('input');
+    ocrInp.type = 'file'; ocrInp.accept = 'image/jpeg,image/png,image/webp';
+    var ocrStatus = el('div', 'margin-top:8px;font-weight:700;font-size:12px;');
+    ocrBox.appendChild(ocrInp); ocrBox.appendChild(ocrStatus);
+    if (dz && dz.parentNode) dz.parentNode.insertBefore(ocrBox, dz.nextSibling);
+
+    var txtContent = '';
+    function compareWords(t1, t2) {
+      var w1 = (t1.toLowerCase().match(/[а-яёa-z]{3,}/g) || []);
+      var w2 = (t2.toLowerCase().match(/[а-яёa-z]{3,}/g) || []);
+      if (w1.length < 3 || w2.length < 2) return 0;
+      var set2 = new Set(w2), hit = 0;
+      w1.forEach(function (w) { if (set2.has(w)) hit++; });
+      return hit / Math.min(w1.length, w2.length);
     }
+
+    ocrInp.addEventListener('change', function (e) {
+      var imgF = e.target.files && e.target.files[0];
+      if (!imgF || !txtContent) return;
+      fileApproved = false;
+      ocrStatus.style.color = '#fbbf24';
+      ocrStatus.textContent = '⏳ Сканируем рукопись на фото (локально в браузере)...';
+      function runOcr() {
+        window.Tesseract.recognize(imgF, 'rus+eng').then(function (res) {
+          var score = compareWords(txtContent, res.data.text || '');
+          if (score >= 0.25) {
+            fileApproved = true;
+            ocrStatus.style.color = '#34d399';
+            ocrStatus.textContent = '✅ Рукопись подтверждена! Совпадение слов: ' + Math.round(score * 100) + '%. Допущено к фиксации.';
+          } else {
+            fileApproved = false;
+            ocrStatus.style.color = '#f87171';
+            ocrStatus.textContent = '⛔️ ОТКЛОНЕНО: текст на фото рукописи не совпадает с вашим текстовым файлом!';
+          }
+        }).catch(function () {
+          ocrStatus.style.color = '#f87171';
+          ocrStatus.textContent = '⚠️ Не удалось прочитать фото. Сделайте более чёткий снимок при хорошем освещении.';
+        });
+      }
+      if (window.Tesseract) { runOcr(); }
+      else {
+        var sc = document.createElement('script');
+        sc.src = OCR_CDN; sc.onload = runOcr;
+        document.head.appendChild(sc);
+      }
+    });
+
+    inp.addEventListener('change', function (e) {
+      fileApproved = false; currentHex = '';
+      if (pBtn) pBtn.style.display = 'none';
+      ocrBox.style.display = 'none'; ocrStatus.textContent = '';
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var ext = (f.name.split('.').pop() || '').toLowerCase();
+      var r = new FileReader();
+      r.onload = async function (ev) {
+        var buf = ev.target.result;
+        var u = new Uint8Array(buf);
+        var h4 = Array.from(u.slice(0, 4)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        var asc = String.fromCharCode.apply(null, Array.from(u.slice(0, 12)));
+        var isImg = h4.slice(0, 6) === 'ffd8ff' || h4 === '89504e47' || (asc.slice(0, 4) === 'RIFF' && asc.slice(8, 12) === 'WEBP');
+        var isStudio = h4 === '664c6143' || h4 === '4d546864' || h4 === '504b0304' || (asc.slice(0, 4) === 'RIFF' && asc.slice(8, 12) === 'WAVE');
+        var isTxt = ext === 'txt';
+
+        var dig = await crypto.subtle.digest('SHA-256', buf);
+        currentHex = Array.from(new Uint8Array(dig)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        currentName = f.name;
+
+        if (isTxt) {
+          txtContent = new TextDecoder('utf-8').decode(u);
+          ocrBox.style.display = 'block';
+          ocrStatus.style.color = '#fbbf24';
+          ocrStatus.textContent = '⚠️ Загрузите фото рукописи выше, чтобы разблокировать регистрацию.';
+          return;
+        }
+        if (isImg || isStudio) {
+          fileApproved = true;
+        } else {
+          fileApproved = false;
+          alert('⛔️ Файл отклонён! Принимаются только фото рукописи (JPG/PNG), студийные WAV/FLAC/MIDI, ZIP-архивы DAW или TXT с фото рукописи.');
+        }
+      };
+      r.readAsArrayBuffer(f);
+    }, true);
+  }
+
+  var lChk = null;
+  if (b2 && !document.getElementById('hma-lw')) {
+    var c2 = b2.closest('div');
+    var lw = el('label', 'display:flex;align-items:flex-start;gap:10px;margin:12px 0 14px;padding:10px 12px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;font-size:12px;line-height:1.45;text-align:left;cursor:pointer;');
+    lw.id = 'hma-lw';
+    lChk = document.createElement('input'); lChk.type = 'checkbox';
+    lChk.style.cssText = 'margin-top:2px;width:16px;height:16px;accent-color:#10b981;flex-shrink:0;';
+    lw.appendChild(lChk);
+    lw.appendChild(el('span', '', 'Юридически подтверждаю, что произведение создано творческим трудом человека без генерации основного материала нейросетями (Suno, Udio, ChatGPT и др.). Ст. 5(2) Бернской конвенции.'));
+    b2.parentNode.insertBefore(lw, b2);
+
+    var nt = el('div', 'margin-top:14px;padding:11px 13px;border-radius:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.35);color:#dbeafe;font-size:12px;line-height:1.5;text-align:left;');
+    nt.appendChild(el('div', 'font-weight:700;color:#93c5fd;margin-bottom:4px;', '⏳ Важно при проверке на OpenTimestamps.org:'));
+    nt.appendChild(el('div', '', '• Квитанция .ots скачивается мгновенно, но запись хэша в блок Bitcoin занимает 1–2 часа.'));
+    nt.appendChild(el('div', '', '• Если проверить квитанцию сразу, сайт покажет статус ожидания (Pending attestation) — это нормально, проверьте повторно через 1–2 часа.'));
+    nt.appendChild(el('div', '', '• Обязательно сохраните два файла вместе (ваш исходник без изменений + файл .ots).'));
+    if (c2) c2.appendChild(nt);
   }
 
   if (b2) {
     b2.addEventListener('click', async function (e) {
       e.preventDefault(); e.stopImmediatePropagation();
-      var match = (document.body.innerText || '').match(/\b[0-9a-f]{64}\b/i);
-      var f = inp && inp.files && inp.files[0];
-      if (!match) { alert('Сначала выберите файл на Шаге 1.'); return; }
-      if (lChk && !lChk.checked) { alert('Поставьте галочку юридического подтверждения авторства.'); return; }
-      var hex = match[0].toLowerCase(), fileName = f ? f.name : 'human_made_work';
+      if (!fileApproved || !currentHex) {
+        alert('⛔️ Фиксация заблокирована! Сначала загрузите допустимый файл на Шаге 1 (и пройдите OCR-сверку рукописи, если загружен текст).');
+        return;
+      }
+      if (lChk && !lChk.checked) {
+        alert('Поставьте галочку юридического подтверждения авторства.');
+        return;
+      }
       var bytes = new Uint8Array(32);
-      for (var i = 0; i < 64; i += 2) bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
+      for (var i = 0; i < 64; i += 2) bytes[i / 2] = parseInt(currentHex.substr(i, 2), 16);
       var orig = b2.textContent;
       b2.textContent = '⏳ Фиксация в блокчейне Bitcoin...'; b2.disabled = true;
       try {
         var res = await fetch(GW, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var blob = new Blob([await res.arrayBuffer()], { type: 'application/octet-stream' });
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName + '.ots'; a.click();
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = currentName + '.ots'; a.click();
         if (pBtn) { pBtn.style.display = 'block'; pBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        alert('✅ Зафиксировано в блокчейне! Квитанция ' + fileName + '.ots скачана, кнопка печати А4 открыта.');
+        alert('✅ Зафиксировано в блокчейне! Квитанция ' + currentName + '.ots скачана, кнопка печати сертификата А4 открыта.');
       } catch (err) { alert('⚠️ Ошибка шлюза. Попробуйте ещё раз или отправьте файл в бот ' + BOT); }
       b2.textContent = orig; b2.disabled = false;
     }, true);
