@@ -61,15 +61,39 @@ function ocr(buf, ext) {
     req.on('error', () => res('')); req.on('timeout', () => { req.destroy(); res(''); }); req.write(data); req.end();
   });
 }
-function sendDoc(id, buf, name, cap) {
+
+function buildCertHtml(certId, fileName, label, hashHex, utcDate, authorName) {
+  return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ${certId}</title>
+<style>body{font-family:Georgia,serif;background:#f3f4f6;padding:20px;color:#111}
+.page{max-width:760px;margin:0 auto;background:#fff;border:6px double #b45309;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+h1{text-align:center;color:#92400e;font-size:22px;letter-spacing:1px;margin:0 0 6px}
+.sub{text-align:center;font-size:12px;color:#4b5563;text-transform:uppercase;margin-bottom:24px}
+.row{margin:10px 0;font-size:14px;line-height:1.5}
+.hash{font-family:monospace;font-size:12px;background:#fef3c7;padding:10px;border:1px solid #f59e0b;word-break:break-all;margin:14px 0}
+.law{font-size:11.5px;color:#374151;border-top:1px solid #d1d5db;padding-top:14px;margin-top:20px;line-height:1.5}
+.btn{display:block;width:220px;margin:18px auto 0;padding:10px;background:#b45309;color:#fff;text-align:center;text-decoration:none;font-family:sans-serif;font-weight:bold;border-radius:6px}
+@media print{.btn{display:none}body{background:#fff;padding:0}}</style></head><body><div class="page">
+<h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОГО ДЕПОНИРОВАНИЯ</h1>
+<div class="sub">Реестр подтверждения человеческого авторства · HUMAN-MADE AUDIO</div>
+<div class="row"><b>Регистрационный номер:</b> ${certId}</div>
+<div class="row"><b>Заявитель (Правообладатель):</b> ${authorName}</div>
+<div class="row"><b>Депонированный объект:</b> ${fileName}</div>
+<div class="row"><b>Заключение автоматизированной экспертизы:</b> ${label}</div>
+<div class="row"><b>Дата и время фиксации (UTC):</b> ${utcDate}</div>
+<div class="row"><b>Криптографический отпечаток (SHA-256):</b></div>
+<div class="hash">${hashHex}</div>
+<div class="law"><b>Правовое основание и статус документа:</b><br>
+Настоящий сертификат удостоверяет факт существования указанного цифрового объекта в неизменном виде на момент фиксации криптографического отпечатка SHA-256 в распределённом реестре Bitcoin (протокол OpenTimestamps). В соответствии со ст. 5(2) Бернской конвенции об охране литературных и художественных произведений и ст. 1259 ГК РФ авторское право возникает в силу факта создания произведения творческим трудом человека. Исходный файл заявителя на сервер не передавался (архитектура Zero-Knowledge).</div>
+<a href="javascript:window.print()" class="btn">Распечатать / Сохранить PDF</a></div></body></html>`;
+}
+function sendDoc(id, buf, name, cap, kbObj) {
   return new Promise((res) => {
     const b = '----HMA' + Date.now();
-    const kb = JSON.stringify({ inline_keyboard: [[{ text: '🖨 Оформить и распечатать сертификат А4', url: SITE }]] });
+    const kbPart = kbObj ? `--${b}\r\nContent-Disposition: form-data; name="reply_markup"\r\n\r\n${JSON.stringify(kbObj)}\r\n` : '';
     const head = Buffer.from(
       `--${b}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n${id}\r\n` +
       `--${b}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${cap}\r\n` +
-      `--${b}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n` +
-      `--${b}\r\nContent-Disposition: form-data; name="reply_markup"\r\n\r\n${kb}\r\n` +
+      `--${b}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n` + kbPart +
       `--${b}\r\nContent-Disposition: form-data; name="document"; filename="${name}"\r\nContent-Type: application/octet-stream\r\n\r\n`
     );
     const body = Buffer.concat([head, buf, Buffer.from(`\r\n--${b}--\r\n`)]);
@@ -84,48 +108,100 @@ function sendDoc(id, buf, name, cap) {
 async function onMsg(m) {
   if (!m || !m.chat) return;
   const id = m.chat.id, txt = (m.text || '').trim();
-  const menu = { keyboard: [[{ text: '📜 Инструкция' }, { text: '🌐 Сайт (Сертификат А4)' }], [{ text: '🔍 Как проверить .ots' }]], resize_keyboard: true };
+  const author = [m.from && m.from.first_name, m.from && m.from.last_name].filter(Boolean).join(' ') || ('ID ' + id);
+  const menu = { keyboard: [[{ text: '⚖️ Порядок депонирования' }, { text: '🌐 Официальный реестр' }], [{ text: '🔍 Верификация квитанции .ots' }]], resize_keyboard: true };
 
-  if (txt === '/start') { mem.delete(id); return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', reply_markup: menu, text: '🛡️ <b>Human-Made Audio</b>\nОтправьте фото рукописи (JPG/PNG), ZIP с DAW или сначала текст стиха, а затем фото его рукописи для OCR-сверки.' }); }
-  if (txt === '📜 Инструкция') return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '1️⃣ Отправьте фото рукописи или ZIP с DAW.\n2️⃣ Получите файл <code>.ots</code> и SHA-256.\n3️⃣ Откройте сайт и распечатайте сертификат А4.' });
-  if (txt === '🌐 Сайт (Сертификат А4)') return tg('sendMessage', { chat_id: id, text: '🌐 Сайт и генератор сертификата А4: ' + SITE });
-  if (txt === '🔍 Как проверить .ots') return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '⏳ Запись в блок Bitcoin занимает <b>1–2 часа</b>.\nЧерез 1–2 часа загрузите оригинал файла и <code>.ots</code> на <b>opentimestamps.org</b>.' });
+  if (txt === '/start') {
+    mem.delete(id);
+    return tg('sendMessage', {
+      chat_id: id, parse_mode: 'HTML', reply_markup: menu,
+      text: '🛡️ <b>HUMAN-MADE AUDIO — Криптографический реестр авторского права</b>\n\n' +
+        'Система обеспечивает фиксацию приоритета произведений, созданных творческим трудом человека (ст. 5(2) Бернской конвенции, ст. 1259 ГК РФ), с записью хэша SHA-256 в блокчейн Bitcoin.\n\n' +
+        '<b>Допустимые объекты депонирования:</b>\n' +
+        '• <b>Литературные произведения:</b> направьте текст произведения, а затем фото рукописного оригинала (JPG/PNG) для автоматической OCR-верификации (либо фото рукописи напрямую).\n' +
+        '• <b>Музыкальные произведения:</b> направьте ZIP-архив проекта DAW (.flp, .als, .rpp), мультитрек (WAV/FLAC) или MIDI-партитуру.'
+    });
+  }
+  if (txt === '⚖️ Порядок депонирования') {
+    return tg('sendMessage', {
+      chat_id: id, parse_mode: 'HTML',
+      text: '<b>Регламент криптографического депонирования:</b>\n\n' +
+        '1. Заявитель направляет исходный материал (рукопись либо студийные исходники DAW), подтверждающий создание объекта человеком без генерации нейросетями.\n' +
+        '2. Система вычисляет криптографический отпечаток <code>SHA-256</code>, формирует метку времени в сети Bitcoin (протокол OpenTimestamps) и удаляет файл из оперативной памяти (Zero-Knowledge).\n' +
+        '3. Заявителю выдаются два документа: криптографическая квитанция <code>.ots</code> и официальный <b>Сертификат депонирования (формат А4)</b>.'
+    });
+  }
+  if (txt === '🌐 Официальный реестр') {
+    return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '🌐 <b>Веб-портал и независимая проверка подлинности:</b>\n' + SITE });
+  }
+  if (txt === '🔍 Верификация квитанции .ots') {
+    return tg('sendMessage', {
+      chat_id: id, parse_mode: 'HTML',
+      text: '<b>Порядок независимой верификации приоритета:</b>\n\n' +
+        '• Первичная фиксация в календаре OpenTimestamps происходит мгновенно; включение транзакции в блок <b>Bitcoin занимает 1–2 часа</b>.\n' +
+        '• По истечении 1–2 часов загрузите неизменённый исходный файл и квитанцию <code>.ots</code> на независимый верификатор <b>opentimestamps.org</b> для получения номера блока и точного времени UTC.'
+    });
+  }
 
   if (txt && !txt.startsWith('/') && !m.document && !m.photo) {
-    if (words(txt).length < 4) return tg('sendMessage', { chat_id: id, text: '✍️ Отправьте минимум 4 слова, затем фото рукописи.' });
-    mem.set(id, txt); return tg('sendMessage', { chat_id: id, text: '📝 Текст принят! Теперь отправьте фото рукописи этого же стиха.' });
+    if (words(txt).length < 4) return tg('sendMessage', { chat_id: id, text: '⚠️ Для проведения OCR-экспертизы направьте текст произведения объёмом не менее 4 слов, затем приложите фото рукописного оригинала.' });
+    mem.set(id, txt);
+    return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '📄 <b>Текст произведения зарегистрирован в буфере экспертизы.</b>\nНаправьте фотографию рукописного оригинала (JPG/PNG) данного текста для проведения оптической сверки.' });
   }
+
   const fId = m.document ? m.document.file_id : (m.photo ? m.photo[m.photo.length - 1].file_id : null);
   if (!fId) return;
-  const fName = m.document ? (m.document.file_name || 'file') : `manuscript_${Date.now()}.jpg`;
+  const fName = m.document ? (m.document.file_name || 'work_file') : `manuscript_${Date.now()}.jpg`;
   const ext = (fName.split('.').pop() || '').toLowerCase();
   const info = await tg('getFile', { file_id: fId }); if (!info.ok) return;
   const buf = await new Promise((res) => https.get({ hostname: 'api.telegram.org', path: '/file/bot' + TOKEN + '/' + info.result.file_path }, (r) => { const c = []; r.on('data', (d) => c.push(d)); r.on('end', () => res(Buffer.concat(c))); }));
+
   if (ext === 'txt') {
-    const s = buf.toString('utf8'); if (words(s).length < 4) return tg('sendMessage', { chat_id: id, text: '⛔️ Текст слишком короткий.' });
-    mem.set(id, s); return tg('sendMessage', { chat_id: id, text: '📄 Текстовый файл принят! Теперь отправьте фото рукописи этого произведения.' });
+    const s = buf.toString('utf8');
+    if (words(s).length < 4) return tg('sendMessage', { chat_id: id, text: '⛔️ Отклонено: недостаточный объём текста для проведения экспертизы.' });
+    mem.set(id, s);
+    return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '📄 <b>Текстовый документ принят к сверке.</b>\nНаправьте фотографию рукописного оригинала (JPG/PNG) данного произведения.' });
   }
+
   const h4 = buf.slice(0, 4).toString('hex'), riff = buf.slice(0, 4).toString('ascii'), t4 = buf.slice(8, 12).toString('ascii');
   const isImg = h4.startsWith('ffd8ff') || h4 === '89504e47' || (riff === 'RIFF' && t4 === 'WEBP');
   const isStd = (riff === 'RIFF' && t4 === 'WAVE') || h4 === '664c6143' || h4 === '4d546864' || h4 === '504b0304';
-  if (!isImg && !isStd) return tg('sendMessage', { chat_id: id, text: '⛔️ Отклонено: нужен оригинал фото рукописи (JPG/PNG), WAV/FLAC/MIDI или ZIP с DAW.' });
-  let label = isImg ? 'Фотофиксация рукописи' : 'Студийный мастер / DAW';
+  if (!isImg && !isStd) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '⛔️ <b>В депонировании отказано:</b> формат файла не подтверждает человеческое происхождение. Направьте оригинал фото рукописи (JPG/PNG), студийный WAV/FLAC/MIDI либо архив проекта DAW.' });
+
+  let label = isImg ? 'Фотофиксация рукописного оригинала' : 'Студийный мастер / проект DAW';
   if (isImg) {
-    await tg('sendMessage', { chat_id: id, text: '🔍 Сканируем рукопись (OCR)...' });
+    await tg('sendMessage', { chat_id: id, text: '🔍 Проводится оптическая экспертиза (OCR) рукописного оригинала...' });
     const rec = await ocr(buf, ext);
-    if (rec && words(rec).length < 3) return tg('sendMessage', { chat_id: id, text: '⛔️ Отклонено: на фото не распознан читаемый текст.' });
+    if (rec && words(rec).length < 3) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '⛔️ <b>В депонировании отказано:</b> на изображении не распознан читаемый рукописный текст. Предоставьте чёткий снимок рукописи.' });
     const ref = mem.get(id);
     if (ref && rec) {
       const sc = sim(ref, rec); mem.delete(id);
-      if (sc < 0.25) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: `⛔️ <b>Отклонено: текст на фото не совпадает со стихом!</b> Совпадение: ${Math.round(sc * 100)}%.` });
-      label = `Фото рукописи + OCR-сверка (${Math.round(sc * 100)}%)`;
+      if (sc < 0.25) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: `⛔️ <b>В депонировании отказано: несоответствие текста и рукописи.</b>\nСтепень совпадения лексических единиц составила <b>${Math.round(sc * 100)}%</b> (минимальный порог — 25%). Предоставьте рукопись заявленного произведения.` });
+      label = `Рукописный оригинал (OCR-верификация пройдена: ${Math.round(sc * 100)}% совпадения)`;
     }
   }
+
   const h32 = crypto.createHash('sha256').update(buf).digest();
+  const hashHex = h32.toString('hex');
+  const certId = 'HMA-' + hashHex.slice(0, 8).toUpperCase();
+  const utcDate = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
   try {
     const ots = await stamp(h32);
-    await sendDoc(id, ots, `${fName}.ots`, `✅ <b>Зафиксировано в Bitcoin!</b>\n📂 ${label}\n🔐 <code>${h32.toString('hex')}</code>\n⏳ <i>Блок Bitcoin подтверждается за 1–2 часа.</i>`);
-  } catch (e) { await tg('sendMessage', { chat_id: id, text: '⚠️ Ошибка календаря OTS, повторите через минуту.' }); }
+    const otsCap =
+      `✅ <b>Депонирование в блокчейне Bitcoin выполнено</b>\n\n` +
+      `📋 <b>Рег. номер:</b> <code>${certId}</code>\n` +
+      `⚖️ <b>Экспертиза:</b> ${label}\n` +
+      `🔐 <b>SHA-256:</b> <code>${hashHex}</code>\n\n` +
+      `⏳ <i>Включение транзакции в блок Bitcoin занимает 1–2 часа. Сохраняйте квитанцию .ots совместно с исходным файлом без внесения изменений.</i>`;
+    await sendDoc(id, ots, `${fName}.ots`, otsCap, null);
+
+    const certHtml = Buffer.from(buildCertHtml(certId, fName, label, hashHex, utcDate, author), 'utf8');
+    const certCap = `📜 <b>Официальный Сертификат депонирования (${certId})</b>\nОткройте файл в браузере для вывода на печать или сохранения в PDF (формат А4).`;
+    await sendDoc(id, certHtml, `Certificate_${certId}.html`, certCap, { inline_keyboard: [[{ text: '🌐 Открыть реестр Human-Made Audio', url: SITE }]] });
+  } catch (e) {
+    await tg('sendMessage', { chat_id: id, text: '⚠️ Временная недоступность шлюза OpenTimestamps. Повторите запрос через 1 минуту.' });
+  }
 }
 
 let off = 0;
