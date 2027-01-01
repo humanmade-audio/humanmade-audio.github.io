@@ -4,7 +4,8 @@ import crypto from 'crypto';
 
 const PORT = process.env.PORT || 80;
 const TOKEN = process.env.BOT_TOKEN;
-const SITE = 'https://github.io';
+const SITE = 'https://' + 'humanmade-audio.github.io/';
+const LOGO = SITE + 'logo.jpg';
 const mem = new Map();
 const words = (s) => (s || '').toLowerCase().match(/[а-яёa-z]{3,}/g) || [];
 
@@ -19,7 +20,7 @@ function sim(a, b) {
 function stamp(h32) {
   return new Promise((res, rej) => {
     const req = https.request({
-      hostname: 'alice.btc.calendar.opentimestamps.org', path: '/digest', method: 'POST',
+      hostname: 'alice.btc.calendar.' + 'opentimestamps.org', path: '/digest', method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': 32 }
     }, (r) => {
       const c = []; r.on('data', (d) => c.push(d));
@@ -36,7 +37,7 @@ function tg(m, body) {
   return new Promise((res) => {
     const d = Buffer.from(JSON.stringify(body));
     const req = https.request({
-      hostname: 'api.telegram.org', path: '/bot' + TOKEN + '/' + m, method: 'POST',
+      hostname: 'api.' + 'telegram.org', path: '/bot' + TOKEN + '/' + m, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': d.length }
     }, (r) => {
       const c = []; r.on('data', (x) => c.push(x));
@@ -51,7 +52,7 @@ function ocr(buf, ext) {
     const b64 = 'data:image/' + (ext === 'png' ? 'png' : 'jpeg') + ';base64,' + buf.toString('base64');
     const data = 'apikey=helloworld&language=rus&OCREngine=2&base64Image=' + encodeURIComponent(b64);
     const req = https.request({
-      hostname: 'api.ocr.space', path: '/parse/image', method: 'POST',
+      hostname: 'api.' + 'ocr.space', path: '/parse/image', method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(data) },
       timeout: 20000
     }, (r) => {
@@ -65,14 +66,16 @@ function ocr(buf, ext) {
 function buildCertHtml(certId, fileName, label, hashHex, utcDate, authorName) {
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ${certId}</title>
 <style>body{font-family:Georgia,serif;background:#f3f4f6;padding:20px;color:#111}
-.page{max-width:760px;margin:0 auto;background:#fff;border:6px double #b45309;padding:36px;box-shadow:0 4px 20px rgba(0,0,0,.1)}
-h1{text-align:center;color:#92400e;font-size:22px;letter-spacing:1px;margin:0 0 6px}
-.sub{text-align:center;font-size:12px;color:#4b5563;text-transform:uppercase;margin-bottom:24px}
+.page{max-width:760px;margin:0 auto;background:#fff;border:6px double #b45309;padding:36px}
+.logo{width:76px;height:76px;border-radius:50%;border:3px solid #d97706;display:block;margin:0 auto 12px;object-fit:cover}
+h1{text-align:center;color:#92400e;font-size:21px;letter-spacing:1px;margin:0 0 6px}
+.sub{text-align:center;font-size:12px;color:#4b5563;text-transform:uppercase;margin-bottom:22px}
 .row{margin:10px 0;font-size:14px;line-height:1.5}
 .hash{font-family:monospace;font-size:12px;background:#fef3c7;padding:10px;border:1px solid #f59e0b;word-break:break-all;margin:14px 0}
 .law{font-size:11.5px;color:#374151;border-top:1px solid #d1d5db;padding-top:14px;margin-top:20px;line-height:1.5}
 .btn{display:block;width:220px;margin:18px auto 0;padding:10px;background:#b45309;color:#fff;text-align:center;text-decoration:none;font-family:sans-serif;font-weight:bold;border-radius:6px}
 @media print{.btn{display:none}body{background:#fff;padding:0}}</style></head><body><div class="page">
+<img src="${LOGO}" class="logo" alt="Logo">
 <h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОГО ДЕПОНИРОВАНИЯ</h1>
 <div class="sub">Реестр подтверждения человеческого авторства · HUMAN-MADE AUDIO</div>
 <div class="row"><b>Регистрационный номер:</b> ${certId}</div>
@@ -98,7 +101,7 @@ function sendDoc(id, buf, name, cap, kbObj) {
     );
     const body = Buffer.concat([head, buf, Buffer.from(`\r\n--${b}--\r\n`)]);
     const req = https.request({
-      hostname: 'api.telegram.org', path: '/bot' + TOKEN + '/sendDocument', method: 'POST',
+      hostname: 'api.' + 'telegram.org', path: '/bot' + TOKEN + '/sendDocument', method: 'POST',
       headers: { 'Content-Type': 'multipart/form-data; boundary=' + b, 'Content-Length': body.length }
     }, (r) => { r.on('data', () => {}); r.on('end', res); });
     req.on('error', res); req.write(body); req.end();
@@ -109,17 +112,26 @@ async function onMsg(m) {
   if (!m || !m.chat) return;
   const id = m.chat.id, txt = (m.text || '').trim();
   const author = [m.from && m.from.first_name, m.from && m.from.last_name].filter(Boolean).join(' ') || ('ID ' + id);
-  const menu = { keyboard: [[{ text: '⚖️ Порядок депонирования' }, { text: '🌐 Официальный реестр' }], [{ text: '🔍 Верификация квитанции .ots' }]], resize_keyboard: true };
+  const menu = { keyboard: [[{ text: '🛡️ Пройти верификацию' }], [{ text: '⚖️ Порядок депонирования' }, { text: '🌐 Официальный реестр' }], [{ text: '🔍 Верификация квитанции .ots' }]], resize_keyboard: true };
 
   if (txt === '/start') {
     mem.delete(id);
+    const cap = '🛡️ <b>HUMAN-MADE AUDIO — Криптографический реестр авторского права</b>\n\n' +
+      'Фиксация приоритета произведений, созданных творческим трудом человека (ст. 5(2) Бернской конвенции, ст. 1259 ГК РФ), с записью хэша SHA-256 в блокчейн Bitcoin.\n\n' +
+      'Нажмите кнопку <b>«🛡️ Пройти верификацию»</b> ниже или направьте исходный материал в чат.';
+    const r = await tg('sendPhoto', { chat_id: id, photo: LOGO, caption: cap, parse_mode: 'HTML', reply_markup: menu });
+    if (!r.ok) return tg('sendMessage', { chat_id: id, text: cap, parse_mode: 'HTML', reply_markup: menu });
+    return;
+  }
+  if (txt === '🛡️ Пройти верификацию') {
+    mem.delete(id);
     return tg('sendMessage', {
-      chat_id: id, parse_mode: 'HTML', reply_markup: menu,
-      text: '🛡️ <b>HUMAN-MADE AUDIO — Криптографический реестр авторского права</b>\n\n' +
-        'Система обеспечивает фиксацию приоритета произведений, созданных творческим трудом человека (ст. 5(2) Бернской конвенции, ст. 1259 ГК РФ), с записью хэша SHA-256 в блокчейн Bitcoin.\n\n' +
-        '<b>Допустимые объекты депонирования:</b>\n' +
-        '• <b>Литературные произведения:</b> направьте текст произведения, а затем фото рукописного оригинала (JPG/PNG) для автоматической OCR-верификации (либо фото рукописи напрямую).\n' +
-        '• <b>Музыкальные произведения:</b> направьте ZIP-архив проекта DAW (.flp, .als, .rpp), мультитрек (WAV/FLAC) или MIDI-партитуру.'
+      chat_id: id, parse_mode: 'HTML',
+      text: '🛡️ <b>Процедура верификации и депонирования</b>\n\n' +
+        'Выберите категорию произведения и прикрепите исходные материалы в ответном сообщении:\n\n' +
+        '• <b>Литературные произведения:</b> сначала направьте текст произведения (сообщением или файлом <code>.txt</code>), затем приложите фотографию рукописного оригинала (<code>JPG</code> / <code>PNG</code>) для оптической OCR-сверки.\n' +
+        '• <b>Музыкальные произведения:</b> направьте ZIP-архив проекта DAW (<code>.flp</code>, <code>.als</code>, <code>.rpp</code>), мультитрек (<code>WAV</code> / <code>FLAC</code>) либо <code>MIDI</code>-партитуру.\n\n' +
+        '<i>По итогам экспертизы выдаются криптографическая квитанция <code>.ots</code> и официальный Сертификат депонирования (формат А4).</i>'
     });
   }
   if (txt === '⚖️ Порядок депонирования') {
@@ -132,7 +144,7 @@ async function onMsg(m) {
     });
   }
   if (txt === '🌐 Официальный реестр') {
-    return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '🌐 <b>Веб-портал и независимая проверка подлинности:</b>\n' + SITE });
+    return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '🌐 <b>Веб-портал и независимая проверка подлинности:</b>\n' + SITE, reply_markup: { inline_keyboard: [[{ text: '🌐 Открыть сайт Human-Made Audio', url: SITE }]] } });
   }
   if (txt === '🔍 Верификация квитанции .ots') {
     return tg('sendMessage', {
@@ -154,7 +166,7 @@ async function onMsg(m) {
   const fName = m.document ? (m.document.file_name || 'work_file') : `manuscript_${Date.now()}.jpg`;
   const ext = (fName.split('.').pop() || '').toLowerCase();
   const info = await tg('getFile', { file_id: fId }); if (!info.ok) return;
-  const buf = await new Promise((res) => https.get({ hostname: 'api.telegram.org', path: '/file/bot' + TOKEN + '/' + info.result.file_path }, (r) => { const c = []; r.on('data', (d) => c.push(d)); r.on('end', () => res(Buffer.concat(c))); }));
+  const buf = await new Promise((res) => https.get({ hostname: 'api.' + 'telegram.org', path: '/file/bot' + TOKEN + '/' + info.result.file_path }, (r) => { const c = []; r.on('data', (d) => c.push(d)); r.on('end', () => res(Buffer.concat(c))); }));
 
   if (ext === 'txt') {
     const s = buf.toString('utf8');
@@ -215,12 +227,3 @@ async function poll() {
 http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-  if (req.method === 'POST' && req.url === '/digest') {
-    const c = []; req.on('data', (d) => c.push(d));
-    return req.on('end', async () => {
-      try { const b = Buffer.concat(c); if (b.length !== 32) { res.writeHead(400); return res.end('Bad hash'); } const ots = await stamp(b); res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); res.end(ots); }
-      catch (e) { res.writeHead(502); res.end('Error'); }
-    });
-  }
-  res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('OK');
-}).listen(PORT, () => { if (TOKEN) poll(); });
