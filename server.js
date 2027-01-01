@@ -122,7 +122,7 @@ function ocr(buf, ext) {
     });
     req.on('error', () => res('')); req.on('timeout', () => { req.destroy(); res(''); }); req.write(data); req.end();
   });
-
+}
 
 
 function sendDoc(id, buf, name, cap, kbObj) {
