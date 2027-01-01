@@ -228,5 +228,10 @@
     ba.href = 'https://t.me'; ba.target = '_blank';
     ft.appendChild(ba);
   }
-document.querySelectorAll('img:not([data-keep])').forEach(function (im) { im.style.display = 'none'; });
+document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
+  var sec = im.closest('section') || im.parentElement;
+  if (sec && /не можем украсть/i.test(sec.innerText || '')) im.style.display = 'block';
+  else im.style.display = 'none';
+});
+
 })();
