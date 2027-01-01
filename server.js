@@ -1,65 +1,67 @@
-import http from 'node:http';
-import https from 'node:https';
-import crypto from 'node:crypto';
+import http from 'http';
+import https from 'https';
+import crypto from 'crypto';
+import Tesseract from 'tesseract.js';
 
-const PORT = process.env.PORT || 3000;
-const CALENDAR_URL = process.env.CALENDAR_URL || 'https://alice.btc.calendar.opentimestamps.org/digest';
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const SITE_URL = 'https://' + 'humanmade-audio' + '.github.io/';
+const PORT = process.env.PORT || 80;
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const pendingTexts = new Map();
 
-function stampHash(hashBuf) {
+function postBinary(hostname, path, buf) {
   return new Promise((resolve, reject) => {
-    const u = new URL(CALENDAR_URL);
     const req = https.request({
-      hostname: u.hostname,
-      port: 443,
-      path: u.pathname,
-      method: 'POST',
+      hostname, path, method: 'POST',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Accept': 'application/vnd.opentimestamps.v1',
-        'User-Agent': 'OpenTimestamps-Client',
-        'Content-Length': hashBuf.length
-      }
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': buf.length,
+        'User-Agent': 'HumanMadeAudio-Gateway/1.0'
+      },
+      timeout: 15000
     }, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          const header = Buffer.from([
-            0x00, 0x4f, 0x70, 0x65, 0x6e, 0x54, 0x69, 0x6d, 0x65, 0x73, 0x74, 0x61, 0x6d, 0x70, 0x73,
-            0x00, 0x00, 0x50, 0x72, 0x6f, 0x6f, 0x66, 0x00, 0xbf, 0x89, 0xe2, 0xe8, 0x84, 0xe8, 0x92, 0x94,
-            0x01, 0x08
-          ]);
-          resolve(Buffer.concat([header, hashBuf, Buffer.concat(chunks)]));
-        } else {
-          reject(new Error('Calendar HTTP ' + res.statusCode));
-        }
+        if (res.statusCode >= 200 && res.statusCode < 300) resolve(Buffer.concat(chunks));
+        else reject(new Error('HTTP ' + res.statusCode));
       });
     });
     req.on('error', reject);
-    req.write(hashBuf);
+    req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')); });
+    req.write(buf);
     req.end();
   });
 }
 
-function tgCall(method, payload) {
+async function stampHash(hash32) {
+  const cals = [
+    'alice.btc.calendar.' + 'opentimestamps.org',
+    'bob.btc.calendar.' + 'opentimestamps.org',
+    'btc.calendar.' + 'catallaxy.com'
+  ];
+  for (const cal of cals) {
+    try {
+      const sig = await postBinary(cal, '/digest', hash32);
+      const hdr = Buffer.from('004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108', 'hex');
+      return Buffer.concat([hdr, hash32, sig]);
+    } catch (e) {}
+  }
+  throw new Error('Calendars unreachable');
+}
+
+function tgApi(method, payload) {
   return new Promise((resolve, reject) => {
-    const data = JSON.stringify(payload || {});
+    const data = Buffer.from(JSON.stringify(payload));
     const req = https.request({
-      hostname: 'api.telegram.org',
-      port: 443,
-      path: `/bot${BOT_TOKEN}/${method}`,
+      hostname: 'api.' + 'telegram.org',
+      path: '/bot' + BOT_TOKEN + '/' + method,
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(data)
-      }
+      headers: { 'Content-Type': 'application/json', 'Content-Length': data.length }
     }, (res) => {
-      let body = '';
-      res.on('data', (c) => (body += c));
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
       res.on('end', () => {
-        try { resolve(JSON.parse(body)); } catch (e) { reject(e); }
+        try { resolve(JSON.parse(Buffer.concat(chunks).toString())); }
+        catch (e) { reject(e); }
       });
     });
     req.on('error', reject);
@@ -68,237 +70,202 @@ function tgCall(method, payload) {
   });
 }
 
-function downloadTgFile(filePath) {
-  const fileUrl = 'https://' + 'api.telegram.org' + '/file/bot' + BOT_TOKEN + '/' + filePath;
+function tgSendDoc(chatId, fileBuf, filename, caption) {
   return new Promise((resolve, reject) => {
-    https.get(fileUrl, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject);
-  });
-}
-
-function sendOtsDocument(chatId, otsBuf, fileName, caption) {
-  return new Promise((resolve, reject) => {
-    const boundary = '----HMABoundary' + Date.now();
+    const bnd = '----HMA' + Date.now();
     const head = Buffer.from(
-      `--${boundary}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n${chatId}\r\n` +
-      `--${boundary}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${caption}\r\n` +
-      `--${boundary}\r\nContent-Disposition: form-data; name="document"; filename="${fileName}.ots"\r\nContent-Type: application/octet-stream\r\n\r\n`
+      `--${bnd}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n${chatId}\r\n` +
+      `--${bnd}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${caption}\r\n` +
+      `--${bnd}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n` +
+      `--${bnd}\r\nContent-Disposition: form-data; name="document"; filename="${filename}"\r\nContent-Type: application/octet-stream\r\n\r\n`
     );
-    const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
-    const body = Buffer.concat([head, otsBuf, tail]);
-
+    const tail = Buffer.from(`\r\n--${bnd}--\r\n`);
+    const body = Buffer.concat([head, fileBuf, tail]);
     const req = https.request({
-      hostname: 'api.telegram.org',
-      port: 443,
-      path: `/bot${BOT_TOKEN}/sendDocument`,
+      hostname: 'api.' + 'telegram.org',
+      path: '/bot' + BOT_TOKEN + '/sendDocument',
       method: 'POST',
-      headers: {
-        'Content-Type': `multipart/form-data; boundary=${boundary}`,
-        'Content-Length': body.length
-      }
-    }, (res) => {
-      res.on('data', () => {});
-      res.on('end', resolve);
-    });
+      headers: { 'Content-Type': `multipart/form-data; boundary=${bnd}`, 'Content-Length': body.length }
+    }, (res) => { res.on('data', () => {}); res.on('end', resolve); });
     req.on('error', reject);
     req.write(body);
     req.end();
   });
 }
 
-function verifyHumanEvidence(buf) {
-  if (!buf || buf.length < 16) {
-    return { ok: false, reasonRu: 'Файл пустой или повреждён.', reasonEn: 'File is empty or corrupted.' };
-  }
-  const h4 = buf.subarray(0, 4).toString('hex');
-  const h3 = buf.subarray(0, 3).toString('hex');
-  const h12 = buf.subarray(0, 12).toString('ascii');
-
-  const isJpg = h3 === 'ffd8ff';
-  const isPng = h4 === '89504e47';
-  const isWebp = h12.startsWith('RIFF') && h12.endsWith('WEBP');
-  if (isJpg || isPng || isWebp) {
-    return { ok: true, labelRu: 'Фотофиксация рукописи (Оригинал изображения)', labelEn: 'Manuscript Photo Proof (Original Image)' };
-  }
-
-  const isWav = h12.startsWith('RIFF') && h12.endsWith('WAVE');
-  const isFlac = h4 === '664c6143';
-  const isMidi = h4 === '4d546864';
-  if (isWav || isFlac || isMidi) {
-    return { ok: true, labelRu: 'Студийный мастер / MIDI-партитура', labelEn: 'Studio Lossless Master / MIDI Score' };
-  }
-
-  if (h4 === '504b0304') {
-    const rawStr = buf.toString('latin1').toLowerCase();
-    const hasDaw = /\.(flp|als|rpp|logicx|ptx|cpr|cubase|aup3)\b/.test(rawStr);
-    const stemMatches = rawStr.match(/\.(wav|flac|aiff)\b/g) || [];
-    if (hasDaw || stemMatches.length >= 3) {
-      return { ok: true, labelRu: 'Архив студийных исходников (DAW / Мультитрек)', labelEn: 'Studio Source Archive (DAW / Multitrack)' };
-    }
-    return {
-      ok: false,
-      reasonRu: 'Внутри ZIP-архива не найдены файлы проекта DAW (.flp, .als, .rpp и др.) или минимум 3 дорожки WAV/FLAC.',
-      reasonEn: 'No DAW project files (.flp, .als, .rpp, etc.) or at least 3 WAV/FLAC stems found inside the ZIP archive.'
-    };
-  }
-
-  return {
-    ok: false,
-    reasonRu: 'Одиночный MP3/OGG или голый текстовый файл не подтверждают авторство (легко генерируются ИИ).\n\nПришлите:\n• Для стихов/текстов — фото рукописного черновика на бумаге (отправьте «Как файл» в JPG/PNG);\n• Для музыки — ZIP-архив с проектом DAW / стемами или студийный WAV / FLAC / MIDI.',
-    reasonEn: 'Single MP3/OGG or plain text files do not prove human authorship (easily AI-generated).\n\nPlease send:\n• For lyrics/poetry — a photo of your handwritten draft on paper (send "As File" in JPG/PNG);\n• For music — a ZIP archive with DAW project / stems, or studio WAV / FLAC / MIDI.'
-  };
+function dlTgFile(filePath) {
+  return new Promise((resolve, reject) => {
+    https.get({
+      hostname: 'api.' + 'telegram.org',
+      path: '/file/bot' + BOT_TOKEN + '/' + filePath
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve(Buffer.concat(chunks)));
+    }).on('error', reject);
+  });
+}
+function getWords(txt) {
+  return (txt || '').toLowerCase().match(/[а-яёa-z]{3,}/g) || [];
 }
 
-async function handleUpdate(u) {
-  const cb = u.callback_query;
-  if (cb && cb.message) {
-    const cId = cb.message.chat.id;
-    const ru = cb.from && cb.from.language_code === 'ru';
-    await tgCall('answerCallbackQuery', { callback_query_id: cb.id });
-    if (cb.data === 'law') {
-      await tgCall('sendMessage', {
-        chat_id: cId,
-        parse_mode: 'HTML',
-        text: ru
-          ? `⚖️ <b>Юридическая сила (181 страна мира)</b>\n\n• По <b>ст. 5(2) Бернской конвенции</b> авторское право возникает автоматически в момент создания произведения и не требует госрегистрации.\n• В спорах решающее значение имеет <b>приоритет во времени</b> и наличие <b>исходников / рукописей</b>.\n• Криптографическая квитанция <code>.ots</code> в блокчейне Bitcoin математически доказывает существование ваших материалов на конкретную дату.`
-          : `⚖️ <b>Legal Validity (181 Countries)</b>\n\n• Under <b>Berne Convention Art. 5(2)</b>, copyright arises automatically upon creation without formalities.\n• In disputes, <b>proof of prior existence</b> and <b>source drafts/manuscripts</b> are decisive.\n• A Bitcoin OpenTimestamps (<code>.ots</code>) receipt mathematically proves your materials existed at a specific date.`
-      });
-    } else if (cb.data === 'verify') {
-      await tgCall('sendMessage', {
-        chat_id: cId,
-        parse_mode: 'HTML',
-        text: ru
-          ? `🔍 <b>Как проверить квитанцию .ots</b>\n\n1. Сохраните полученный файл <code>.ots</code> и ваш оригинальный файл (фото рукописи или архив исходников).\n2. Откройте независимый портал <b>opentimestamps.org</b>.\n3. Перетащите туда файл <code>.ots</code> и оригинал — система сверит хэш с блоком Bitcoin.`
-          : `🔍 <b>How to Verify Your .ots Receipt</b>\n\n1. Keep your <code>.ots</code> receipt together with your exact original file (manuscript photo or source archive).\n2. Open the independent portal <b>opentimestamps.org</b>.\n3. Drop both files to verify the anchor in the Bitcoin blockchain.`
-      });
-    }
-    return;
-  }
+function compareTexts(a, b) {
+  const wA = getWords(a), wB = getWords(b);
+  if (wA.length < 3 || wB.length < 2) return 0;
+  const setB = new Set(wB);
+  let hits = 0;
+  wA.forEach((w) => { if (setB.has(w)) hits++; });
+  return hits / Math.min(wA.length, wB.length);
+}
 
-  const msg = u.message;
+function checkMagic(buf) {
+  if (!buf || buf.length < 16) return { ok: false, reason: 'Файл пустой или повреждён.' };
+  const h4 = buf.slice(0, 4).toString('hex');
+  const h3 = buf.slice(0, 3).toString('hex');
+  const riff = buf.slice(0, 4).toString('ascii');
+  const t4 = buf.slice(8, 12).toString('ascii');
+
+  if (h3 === 'ffd8ff' || h4 === '89504e47' || (riff === 'RIFF' && t4 === 'WEBP')) {
+    return { ok: true, kind: 'image', label: 'Фотофиксация рукописи (Оригинал изображения)' };
+  }
+  if ((riff === 'RIFF' && t4 === 'WAVE') || h4 === '664c6143' || h4 === '4d546864') {
+    return { ok: true, kind: 'audio', label: 'Студийный мастер / MIDI-партитура' };
+  }
+  if (h4 === '504b0304') {
+    const raw = buf.slice(0, Math.min(buf.length, 3000000)).toString('latin1').toLowerCase();
+    const hasDaw = /\.(flp|als|rpp|logicx|ptx|cpr|cubase|aup3)\b/.test(raw);
+    const stems = raw.match(/\.(wav|flac|aiff)\b/g) || [];
+    if (hasDaw || stems.length >= 3) {
+      return { ok: true, kind: 'daw', label: 'Архив студийных исходников (DAW / Мультитрек)' };
+    }
+    return { ok: false, reason: 'В ZIP не найдены файлы проекта DAW (.flp, .als, .rpp) или 3 дорожки WAV/FLAC.' };
+  }
+  return { ok: false, reason: 'Одиночный MP3/OGG или голый TXT без рукописи не подтверждают живое авторство.' };
+}
+
+async function handleMsg(msg) {
   if (!msg || !msg.chat) return;
   const chatId = msg.chat.id;
-  const isRu = (msg.from && msg.from.language_code === 'ru') || /[а-яё]/i.test(msg.text || '');
+  const text = (msg.text || '').trim();
 
-  let fileObj = msg.document || msg.audio || msg.voice;
-  let defaultName = 'source_' + Date.now();
-  if (!fileObj && Array.isArray(msg.photo) && msg.photo.length > 0) {
-    fileObj = msg.photo[msg.photo.length - 1];
-    defaultName = 'manuscript_' + Date.now() + '.jpg';
-  }
-
-  if (fileObj) {
-    await tgCall('sendMessage', {
-      chat_id: chatId,
-      text: isRu
-        ? '🔍 Проверяю структуру файла (Magic Bytes) и подлинность исходников...'
-        : '🔍 Inspecting file structure (Magic Bytes) and verifying source authenticity...'
+  if (text === '/start') {
+    pendingTexts.delete(chatId);
+    await tgApi('sendMessage', {
+      chat_id: chatId, parse_mode: 'HTML',
+      text: '🛡️ <b>Human-Made Audio — Реестр живого авторства</b>\n\n' +
+        '• ✍️ <b>Поэтам:</b> отправьте фото рукописи (JPG/PNG) или сначала текст, а следом — фото его рукописи для OCR-сверки.\n' +
+        '• 🎹 <b>Музыкантам:</b> отправьте ZIP-архив с проектом DAW (.flp, .als, .rpp), мультитрек (3+ WAV/FLAC) или MIDI.'
     });
-    try {
-      const info = await tgCall('getFile', { file_id: fileObj.file_id });
-      const fileBuf = await downloadTgFile(info.result.file_path);
-      const fName = (fileObj.file_name || defaultName).replace(/[\\/:*?"<>|\r\n]/g, '_');
-
-      const check = verifyHumanEvidence(fileBuf);
-      if (!check.ok) {
-        await tgCall('sendMessage', {
-          chat_id: chatId,
-          parse_mode: 'HTML',
-          text: isRu
-            ? `⛔️ <b>Сертификация отклонена</b>\n\n${check.reasonRu}`
-            : `⛔️ <b>Certification Rejected</b>\n\n${check.reasonEn}`
-        });
-        return;
-      }
-
-      const hashBuf = crypto.createHash('sha256').update(fileBuf).digest();
-      const hashHex = hashBuf.toString('hex');
-      const otsBuf = await stampHash(hashBuf);
-      const cap = isRu
-        ? `✅ Проверка пройдена: ${check.labelRu}\n\nSHA-256:\n${hashHex}\n\nКвитанция .ots фиксирует существование материала в сети Bitcoin (ст. 5(2) Бернской конвенции).\nПечать сертификата А4: ${SITE_URL}`
-        : `✅ Verification Passed: ${check.labelEn}\n\nSHA-256:\n${hashHex}\n\nYour .ots receipt anchors existence in Bitcoin (Berne Convention Art. 5(2)).\nPrint A4 Certificate: ${SITE_URL}`;
-      await sendOtsDocument(chatId, otsBuf, fName, cap);
-    } catch (e) {
-      await tgCall('sendMessage', {
-        chat_id: chatId,
-        text: isRu ? '⚠️ Ошибка при проверке или обращении к календарю Bitcoin. Попробуйте ещё раз.' : '⚠️ Verification or Bitcoin calendar error. Please try again.'
-      });
-    }
     return;
   }
 
-  const reply = isRu
-    ? `🛡️ <b>HUMAN-MADE AUDIO</b>\n<i>Криптографический реестр живого авторства</i>\n\nМы сертифицируем только произведения с подтверждением реального создания человеком:\n• <b>Музыка / биты:</b> ZIP-архив с проектом DAW (<code>.flp</code>, <code>.als</code>, <code>.rpp</code>), мультитрек-стемы или студийный <code>WAV</code> / <code>FLAC</code> / <code>MIDI</code>.\n• <b>Стихи / тексты песен:</b> фотофиксация рукописного черновика на бумаге (отправьте фото <b>«Как файл»</b> в <code>JPG</code>/<code>PNG</code>).\n\n⛔️ <i>Одиночные MP3 и голые TXT-файлы отклоняются фильтром Magic Bytes.</i>\n\n👇 <i>Пришлите подтверждающий файл сюда или оформите сертификат А4 на сайте:</i>`
-    : `🛡️ <b>HUMAN-MADE AUDIO</b>\n<i>Cryptographic Registry of Human Creation</i>\n\nWe certify only works with verifiable proof of human creation:\n• <b>Music / Beats:</b> ZIP archive with DAW project (<code>.flp</code>, <code>.als</code>, <code>.rpp</code>), multitrack stems, or studio <code>WAV</code> / <code>FLAC</code> / <code>MIDI</code>.\n• <b>Poetry / Lyrics:</b> Photo proof of a handwritten draft on paper (send photo <b>"As File"</b> in <code>JPG</code>/<code>PNG</code>).\n\n⛔️ <i>Single MP3s and plain TXT files are rejected by our Magic Bytes filter.</i>\n\n👇 <i>Send your proof file here or generate an A4 Certificate on the website:</i>`;
+  if (text && !text.startsWith('/') && !msg.document && !msg.photo) {
+    if (getWords(text).length < 4) {
+      await tgApi('sendMessage', { chat_id: chatId, text: '✍️ Отправьте текст (минимум 4 слова), затем прикрепите фото рукописи.' });
+      return;
+    }
+    pendingTexts.set(chatId, text);
+    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '📝 <b>Текст принят для OCR-сверки!</b>\nТеперь отправьте <b>фото рукописи этого же стихотворения</b> (JPG/PNG).' });
+    return;
+  }
+  let fileId = null, fileName = 'work_file';
+  if (msg.document) { fileId = msg.document.file_id; fileName = msg.document.file_name || 'doc_file'; }
+  else if (msg.photo && msg.photo.length > 0) { fileId = msg.photo[msg.photo.length - 1].file_id; fileName = `manuscript_${Date.now()}.jpg`; }
+  else return;
 
-  const keyboard = {
-    inline_keyboard: [
-      [{ text: isRu ? '🌐 Открыть сайт и создать сертификат А4' : '🌐 Open Website & A4 Certificate', url: SITE_URL }],
-      [
-        { text: isRu ? '⚖️ Юридическая сила' : '⚖️ Legal Validity', callback_data: 'law' },
-        { text: isRu ? '🔍 Проверка .ots' : '🔍 Verify .ots', callback_data: 'verify' }
-      ]
-    ]
-  };
+  const ext = (fileName.split('.').pop() || '').toLowerCase();
+  const info = await tgApi('getFile', { file_id: fileId });
+  if (!info.ok) return;
+  const buf = await dlTgFile(info.result.file_path);
 
-  await tgCall('sendMessage', {
-    chat_id: chatId,
-    text: reply,
-    parse_mode: 'HTML',
-    reply_markup: keyboard
-  });
+  if (ext === 'txt') {
+    const str = buf.toString('utf8');
+    if (getWords(str).length < 4) {
+      await tgApi('sendMessage', { chat_id: chatId, text: '⛔️ Текстовый файл слишком короткий.' });
+      return;
+    }
+    pendingTexts.set(chatId, str);
+    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '📄 <b>Текстовый файл принят!</b>\nТеперь отправьте <b>фото рукописи на бумаге</b> (JPG/PNG) этого же произведения.' });
+    return;
+  }
+
+  const chk = checkMagic(buf);
+  if (!chk.ok) {
+    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `⛔️ <b>Сертификация отклонена:</b>\n${chk.reason}` });
+    return;
+  }
+
+  if (chk.kind === 'image') {
+    await tgApi('sendMessage', { chat_id: chatId, text: '🔍 Оптический сканер (OCR) проверяет рукопись на фото...' });
+    try {
+      const ocr = await Tesseract.recognize(buf, 'rus+eng');
+      const rec = (ocr && ocr.data && ocr.data.text) || '';
+      if (getWords(rec).length < 3) {
+        await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '⛔️ <b>Отклонено: на фото не распознан читаемый текст рукописи.</b>' });
+        return;
+      }
+      const ref = pendingTexts.get(chatId);
+      if (ref) {
+        const score = compareTexts(ref, rec);
+        pendingTexts.delete(chatId);
+        if (score < 0.25) {
+          await tgApi('sendMessage', {
+            chat_id: chatId, parse_mode: 'HTML',
+            text: `⛔️ <b>Отклонено: текст на фото не совпадает с отправленным произведением!</b>\nСовпадение слов: <b>${Math.round(score * 100)}%</b> (нужно минимум 25%).`
+          });
+          return;
+        }
+        chk.label = `Фото рукописи + OCR-сверка с текстом (${Math.round(score * 100)}% совпадения)`;
+      }
+    } catch (e) {}
+  }
+
+  const h32 = crypto.createHash('sha256').update(buf).digest();
+  try {
+    const ots = await stampHash(h32);
+    const cap = `✅ <b>Авторство зафиксировано в блокчейне Bitcoin!</b>\n\n📂 <b>Экспертиза:</b> ${chk.label}\n🔐 <b>SHA-256:</b> <code>${h32.toString('hex')}</code>\n\n⏳ <i>Включение хэша в блок Bitcoin занимает 1–2 часа. Сохраните файл .ots вместе с исходником без изменений.</i>`;
+    await tgSendDoc(chatId, ots, `${fileName}.ots`, cap);
+  } catch (err) {
+    await tgApi('sendMessage', { chat_id: chatId, text: '⚠️ Временная ошибка календаря OpenTimestamps. Повторите через минуту.' });
+  }
 }
 
 let offset = 0;
-async function pollTelegram() {
+async function pollBot() {
   if (!BOT_TOKEN) return;
   try {
-    const res = await tgCall('getUpdates', { offset, timeout: 25 });
-    if (res && res.ok && Array.isArray(res.result)) {
+    const res = await tgApi('getUpdates', { offset, timeout: 25 });
+    if (res.ok && Array.isArray(res.result)) {
       for (const u of res.result) {
         offset = u.update_id + 1;
-        await handleUpdate(u);
+        if (u.message) handleMsg(u.message).catch(() => {});
       }
     }
   } catch (e) {}
-  setTimeout(pollTelegram, 500);
+  setTimeout(pollBot, 500);
 }
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
-
-  if (req.method === 'POST') {
+  if (req.method === 'POST' && req.url === '/digest') {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
     req.on('end', async () => {
       try {
-        const raw = Buffer.concat(chunks);
-        let hashBuf = raw;
-        if (raw.length === 64 && /^[0-9a-fA-F]{64}$/.test(raw.toString('utf8'))) {
-          hashBuf = Buffer.from(raw.toString('utf8'), 'hex');
-        }
-        const ots = await stampHash(hashBuf);
+        const body = Buffer.concat(chunks);
+        if (body.length !== 32) { res.writeHead(400); res.end('Invalid SHA-256'); return; }
+        const ots = await stampHash(body);
         res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
         res.end(ots);
-      } catch (e) {
-        res.writeHead(502, { 'Content-Type': 'text/plain' });
-        res.end(e.message);
-      }
+      } catch (e) { res.writeHead(502); res.end('Gateway error'); }
     });
     return;
   }
-
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('HMA Russian OpenTimestamps Gateway Active');
+  res.end('Human-Made Audio OTS Gateway & OCR Bot Active');
 });
 
-server.listen(PORT, () => {
-  console.log('HMA Gateway + Bot listening on', PORT);
-  pollTelegram();
-});
+server.listen(PORT, () => { if (BOT_TOKEN) pollBot(); });
