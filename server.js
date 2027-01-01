@@ -23,46 +23,54 @@ function buildCertHtml(d) {
 <style>
 @page{size:A4 portrait;margin:12mm}
 *{box-sizing:border-box}body{font-family:'Georgia',serif;background:#e5e7eb;padding:16px;color:#111827;margin:0}
-.sheet{width:100%;max-width:794px;min-height:1050px;margin:0 auto;background:#fffdf9;border:8px double #b45309;padding:36px 42px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 30px rgba(0,0,0,.2)}
-.hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #d97706;padding-bottom:16px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #d97706;flex-shrink:0}
-.bname{font-family:sans-serif;font-weight:900;font-size:18px;letter-spacing:1px;color:#0b0e14}.bname span{color:#d97706}
-.bsub{font-family:sans-serif;font-size:9.5px;color:#6b7280;text-transform:uppercase;margin-top:3px}
-.reg{text-align:right;font-family:sans-serif}
-.reg-num{font-size:14px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;padding:5px 10px;border-radius:6px}
-.reg-dt{font-size:11px;color:#4b5563;margin-top:5px}
-h1{text-align:center;color:#78350f;font-size:21px;letter-spacing:1.3px;margin:0 0 6px;text-transform:uppercase}
-.subtitle{text-align:center;font-family:sans-serif;font-size:10.5px;color:#92400e;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px}
-.grid{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:18px 22px;margin-bottom:20px}
-.row{margin:10px 0;font-size:14.5px;line-height:1.5}.row b{color:#78350f}
-.hash-box{background:#0b0e14;color:#fbbf24;padding:14px 16px;border-radius:8px;border:1px solid #d97706;margin-bottom:20px}
-.hash-lbl{font-family:sans-serif;font-size:9.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
-.hash-val{font-family:monospace;font-size:12.5px;word-break:break-all}
-.ftr{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #e5e7eb;padding-top:18px;margin-top:auto}
-.law{font-size:11px;color:#374151;line-height:1.5;flex:1}
-.seal{width:98px;height:98px;border-radius:50%;border:3px double #b45309;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:8.5px;font-weight:800;color:#92400e;transform:rotate(-8deg);flex-shrink:0;background:rgba(254,243,199,.45)}
-.vbadge{border:1.5px solid #d97706;background:#fffbeb;padding:10px;border-radius:6px;text-align:center;font-family:monospace;font-size:10px;color:#78350f;flex-shrink:0;width:115px}
-@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;width:100%;max-width:100%;min-height:273mm}}
+.sheet{width:100%;max-width:794px;min-height:1050px;margin:0 auto;background:#ffffff;border:1px solid #d1d5db;padding:42px 48px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.top{text-align:center;margin-bottom:22px}
+.logo{width:68px;height:68px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706}
+.reg-hdr{font-family:sans-serif;font-size:11px;font-weight:800;letter-spacing:2.2px;color:#b45309;text-transform:uppercase;margin-bottom:10px}
+h1{font-family:'Georgia',serif;font-size:24px;line-height:1.25;letter-spacing:1.2px;color:#0b0e14;margin:0 0 6px;text-transform:uppercase}
+.en-sub{font-family:sans-serif;font-size:12px;color:#6b7280;margin-bottom:24px}
+.lead{font-style:italic;font-size:15.5px;line-height:1.6;color:#1f2937;text-align:center;max-width:580px;margin:0 auto 24px}
+.work-box{text-align:center;padding:18px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin-bottom:22px}
+.lbl{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;color:#6b7280;text-transform:uppercase;margin-bottom:5px}
+.title{font-size:23px;font-weight:700;color:#0b0e14;margin-bottom:16px}
+.owner{font-size:19px;font-weight:700;color:#111827}
+.roles{display:flex;justify-content:center;gap:28px;margin-top:12px;font-size:13.5px;color:#374151;flex-wrap:wrap}
+.meta{margin-bottom:22px;font-family:sans-serif;font-size:13.5px}
+.mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e5e7eb}
+.mrow span{color:#4b5563}.mrow b{color:#0b0e14}.mrow b.ok{color:#0284c7}
+
+.hash-box{background:#0b1120;color:#38bdf8;padding:16px 20px;border-radius:10px;margin-bottom:24px}
+.hash-lbl{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px}
+.hash-val{font-family:monospace;font-size:13px;word-break:break-all;line-height:1.5}
+.ftr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-top:14px;border-top:1px solid #e5e7eb;margin-top:auto}
+.law{font-family:sans-serif;font-size:11px;line-height:1.55;color:#4b5563;flex:1}
+.law b{color:#1d4ed8}
+.seal{width:96px;height:96px;border-radius:50%;border:2.5px solid #0284c7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:7.5px;font-weight:800;color:#0284c7;flex-shrink:0;padding:4px}
+.seal-ico{font-size:22px;margin:2px 0}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border:none;width:100%;max-width:100%;min-height:273mm}}
 </style></head><body><div class="sheet"><div>
-<div class="hdr"><div class="brand"><img src="${logoDataUri}" class="logo" alt="HMA">
-<div><div class="bname">HUMAN-MADE <span>AUDIO</span></div><div class="bsub">Криптографический реестр фиксации авторского приоритета</div></div></div>
-<div class="reg"><div class="reg-num">№ ${d.certId}</div><div class="reg-dt">${d.utcDate}</div></div></div>
+<div class="top"><img src="${logoDataUri}" class="logo" alt="HMA">
+<div class="reg-hdr">HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY</div>
 <h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1>
-<div class="subtitle">Удостоверение времени создания и человеческого авторства (Zero-Knowledge)</div>
-<div class="grid">
-<div class="row"><b>Правообладатель (Заявитель):</b> ${d.fullName}</div>
-<div class="row"><b>Наименование произведения:</b> ${d.workTitle}</div>
-${hasLyrics ? `<div class="row"><b>Автор слов / стихов:</b> ${d.lyricsAuthor}</div>` : ''}
-${hasMusic ? `<div class="row"><b>Автор музыки / битов / аранжировки:</b> ${d.musicAuthor}</div>` : ''}
-<div class="row"><b>Зафиксированный объект (контрольный файл):</b> ${d.fName}</div>
-<div class="row"><b>Заключение экспертизы:</b> ${d.label}</div>
-<div class="row"><b>Протокол фиксации времени:</b> Блокчейн Bitcoin (OpenTimestamps · Без хранения файла)</div>
+<div class="en-sub">Certificate of Authorship Priority &amp; Bitcoin Blockchain Timestamp</div></div>
+<div class="lead">Настоящим удостоверяется, что криптографический отпечаток (SHA-256) исходных материалов указанного произведения зафиксирован в распределённом реестре блокчейна Bitcoin без передачи и хранения файла на сервере (Zero-Knowledge):</div>
+<div class="work-box">
+<div class="lbl">НАИМЕНОВАНИЕ ПРОИЗВЕДЕНИЯ / WORK TITLE</div>
+<div class="title">${d.workTitle}</div>
+<div class="lbl">ПРАВООБЛАДАТЕЛЬ (ЗАЯВИТЕЛЬ) / RIGHTS HOLDER</div>
+<div class="owner">${d.fullName}</div>
+${(hasLyrics || hasMusic) ? `<div class="roles">${hasLyrics ? `<div><b>Автор слов / стихов:</b> ${d.lyricsAuthor}</div>` : ''}${hasMusic ? `<div><b>Автор музыки / битов:</b> ${d.musicAuthor}</div>` : ''}</div>` : ''}
 </div>
-<div class="hash-box"><div class="hash-lbl">Криптографический цифровой отпечаток объекта (SHA-256)</div><div class="hash-val">${d.hashHex}</div></div></div>
-<div class="ftr"><div class="law"><b>Правовое основание:</b> Настоящий сертификат удостоверяет факт существования указанного цифрового объекта в неизменном виде на дату и время фиксации его хэш-образа SHA-256 в распределённом реестре Bitcoin (без передачи и хранения самого файла на сервере). В соответствии со ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ авторское право возникает в силу факта создания произведения творческим трудом человека без генерации нейросетями.</div>
-<div class="seal">VERIFIED<br>HUMAN-MADE<br>★ BITCOIN ★<br>TIMESTAMP</div>
-<div class="vbadge"><b>OTS PROOF</b><br>ID: ${d.certId}<br>SHA-256<br>VERIFIED</div></div>
+<div class="meta">
+<div class="mrow"><span>Регистрационный ID:</span><b>${d.certId}</b></div>
+<div class="mrow"><span>Статус экспертизы:</span><b class="ok">${d.label}</b></div>
+<div class="mrow"><span>Контрольный файл-носитель:</span><b>${d.fName}</b></div>
+<div class="mrow"><span>Дата фиксации (UTC):</span><b>${d.utcDate}</b></div>
+<div class="mrow"><span>Протокол реестра:</span><b>OpenTimestamps / Bitcoin Mainnet</b></div>
+</div>
+<div class="hash-box"><div class="hash-lbl">КРИПТОГРАФИЧЕСКИЙ ОТПЕЧАТОК ОРИГИНАЛА (SHA-256 FINGERPRINT)</div><div class="hash-val">${d.hashHex}</div></div></div>
+<div class="ftr"><div class="law"><b>Юридическая верификация и правовое основание:</b><br>Настоящий документ удостоверяет существование объекта в неизменном виде на указанное время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ). Подлинность проверяется по криптографической квитанции <b>.ots</b> на независимом портале <b>OpenTimestamps.org</b>.</div>
+<div class="seal">100% HUMAN-MADE<div class="seal-ico">🛡️</div>BLOCKCHAIN VERIFIED</div></div>
 </div></body></html>`;
 }
 
