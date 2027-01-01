@@ -3,297 +3,130 @@ import https from 'https';
 import crypto from 'crypto';
 
 const PORT = process.env.PORT || 80;
-const BOT_TOKEN = process.env.BOT_TOKEN;
-const pendingTexts = new Map();
+const TOKEN = process.env.BOT_TOKEN;
+const mem = new Map();
 
-function postBinary(hostname, path, buf) {
-  return new Promise((resolve, reject) => {
-    const req = https.request({
-      hostname, path, method: 'POST',
-      headers: {
-        'Content-Type': 'application/octet-stream',
-        'Content-Length': buf.length,
-        'User-Agent': 'HumanMadeAudio-Gateway/1.0'
-      },
-      timeout: 15000
-    }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) resolve(Buffer.concat(chunks));
-        else reject(new Error('HTTP ' + res.statusCode));
-      });
+function postBin(host, path, buf) {
+  return new Promise((res, rej) => {
+    const r = https.request({ hostname: host, path, method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': buf.length }, timeout: 15000 }, (resp) => {
+      const c = []; resp.on('data', (d) => c.push(d));
+      resp.on('end', () => resp.statusCode < 300 ? res(Buffer.concat(c)) : rej(new Error(resp.statusCode)));
     });
-    req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')); });
-    req.write(buf);
-    req.end();
+    r.on('error', rej); r.on('timeout', () => { r.destroy(); rej(new Error('timeout')); });
+    r.write(buf); r.end();
   });
 }
 
-async function stampHash(hash32) {
-  const cals = [
-    'alice.btc.calendar.' + 'opentimestamps.org',
-    'bob.btc.calendar.' + 'opentimestamps.org',
-    'btc.calendar.' + 'catallaxy.com'
-  ];
-  for (const cal of cals) {
+async function stamp(h32) {
+  for (const cal of ['alice.btc.calendar.' + 'opentimestamps.org', 'bob.btc.calendar.' + 'opentimestamps.org']) {
     try {
-      const sig = await postBinary(cal, '/digest', hash32);
-      const hdr = Buffer.from('004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108', 'hex');
-      return Buffer.concat([hdr, hash32, sig]);
+      const sig = await postBin(cal, '/digest', h32);
+      return Buffer.concat([Buffer.from('004f70656e54696d657374616d7073000050726f6f6600bf89e2e884e892940108', 'hex'), h32, sig]);
     } catch (e) {}
   }
-  throw new Error('Calendars unreachable');
+  throw new Error('OTS error');
 }
 
-function ocrImage(buf, ext) {
-  return new Promise((resolve) => {
-    const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
-    const b64 = `data:${mime};base64,${buf.toString('base64')}`;
-    const postData = 'apikey=helloworld&language=rus&OCREngine=2&base64Image=' + encodeURIComponent(b64);
-    const req = https.request({
-      hostname: 'api.' + 'ocr.space',
-      path: '/parse/image',
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Content-Length': Buffer.byteLength(postData)
-      },
-      timeout: 20000
-    }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => {
-        try {
-          const json = JSON.parse(Buffer.concat(chunks).toString());
-          const txt = (json.ParsedResults && json.ParsedResults[0] && json.ParsedResults[0].ParsedText) || '';
-          resolve(txt);
-        } catch (e) { resolve(''); }
-      });
+function ocr(buf, ext) {
+  return new Promise((res) => {
+    const data = 'apikey=helloworld&language=rus&OCREngine=2&base64Image=' + encodeURIComponent(`data:image/${ext === 'png' ? 'png' : 'jpeg'};base64,${buf.toString('base64')}`);
+    const r = https.request({ hostname: 'api.' + 'ocr.space', path: '/parse/image', method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(data) }, timeout: 20000 }, (resp) => {
+      const c = []; resp.on('data', (d) => c.push(d));
+      resp.on('end', () => { try { res(JSON.parse(Buffer.concat(c).toString()).ParsedResults[0].ParsedText || ''); } catch (e) { res(''); } });
     });
-    req.on('error', () => resolve(''));
-    req.on('timeout', () => { req.destroy(); resolve(''); });
-    req.write(postData);
-    req.end();
+    r.on('error', () => res('')); r.on('timeout', () => { r.destroy(); res(''); }); r.write(data); r.end();
   });
 }
 
-function tgApi(method, payload) {
-  return new Promise((resolve, reject) => {
-    const data = Buffer.from(JSON.stringify(payload));
-    const req = https.request({
-      hostname: 'api.' + 'telegram.org',
-      path: '/bot' + BOT_TOKEN + '/' + method,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Content-Length': data.length }
-    }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => {
-        try { resolve(JSON.parse(Buffer.concat(chunks).toString())); }
-        catch (e) { reject(e); }
-      });
+function tg(method, body) {
+  return new Promise((res) => {
+    const d = Buffer.from(JSON.stringify(body));
+    const r = https.request({ hostname: 'api.' + 'telegram.org', path: `/bot${TOKEN}/${method}`, method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': d.length } }, (resp) => {
+      const c = []; resp.on('data', (x) => c.push(x));
+      resp.on('end', () => { try { res(JSON.parse(Buffer.concat(c).toString())); } catch (e) { res({}); } });
     });
-    req.on('error', reject);
-    req.write(data);
-    req.end();
+    r.on('error', () => res({})); r.write(d); r.end();
   });
 }
 
-function tgSendDoc(chatId, fileBuf, filename, caption) {
-  return new Promise((resolve, reject) => {
-    const bnd = '----HMA' + Date.now();
-    const head = Buffer.from(
-      `--${bnd}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n${chatId}\r\n` +
-      `--${bnd}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${caption}\r\n` +
-      `--${bnd}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n` +
-      `--${bnd}\r\nContent-Disposition: form-data; name="document"; filename="${filename}"\r\nContent-Type: application/octet-stream\r\n\r\n`
-    );
-    const tail = Buffer.from(`\r\n--${bnd}--\r\n`);
-    const body = Buffer.concat([head, fileBuf, tail]);
-    const req = https.request({
-      hostname: 'api.' + 'telegram.org',
-      path: '/bot' + BOT_TOKEN + '/sendDocument',
-      method: 'POST',
-      headers: { 'Content-Type': `multipart/form-data; boundary=${bnd}`, 'Content-Length': body.length }
-    }, (res) => { res.on('data', () => {}); res.on('end', resolve); });
-    req.on('error', reject);
-    req.write(body);
-    req.end();
+function sendDoc(chatId, buf, name, cap) {
+  return new Promise((res) => {
+    const b = '----HMA' + Date.now();
+    const head = Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n${chatId}\r\n--${b}\r\nContent-Disposition: form-data; name="caption"\r\n\r\n${cap}\r\n--${b}\r\nContent-Disposition: form-data; name="parse_mode"\r\n\r\nHTML\r\n--${b}\r\nContent-Disposition: form-data; name="document"; filename="${name}"\r\nContent-Type: application/octet-stream\r\n\r\n`);
+    const body = Buffer.concat([head, buf, Buffer.from(`\r\n--${b}--\r\n`)]);
+    const r = https.request({ hostname: 'api.' + 'telegram.org', path: `/bot${TOKEN}/sendDocument`, method: 'POST', headers: { 'Content-Type': `multipart/form-data; boundary=${b}`, 'Content-Length': body.length } }, (resp) => { resp.on('data', () => {}); resp.on('end', res); });
+    r.on('error', res); r.write(body); r.end();
   });
 }
 
-function dlTgFile(filePath) {
-  return new Promise((resolve, reject) => {
-    https.get({
-      hostname: 'api.' + 'telegram.org',
-      path: '/file/bot' + BOT_TOKEN + '/' + filePath
-    }, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject);
-  });
-}
-function getWords(txt) {
-  return (txt || '').toLowerCase().match(/[а-яёa-z]{3,}/g) || [];
+const words = (s) => (s || '').toLowerCase().match(/[а-яёa-z]{3,}/g) || [];
+function sim(a, b) {
+  const w1 = words(a), w2 = words(b);
+  if (w1.length < 3 || w2.length < 2) return 0;
+  const s2 = new Set(w2); let h = 0; w1.forEach((w) => { if (s2.has(w)) h++; });
+  return h / Math.min(w1.length, w2.length);
 }
 
-function compareTexts(a, b) {
-  const wA = getWords(a), wB = getWords(b);
-  if (wA.length < 3 || wB.length < 2) return 0;
-  const setB = new Set(wB);
-  let hits = 0;
-  wA.forEach((w) => { if (setB.has(w)) hits++; });
-  return hits / Math.min(wA.length, wB.length);
-}
-
-function checkMagic(buf) {
-  if (!buf || buf.length < 16) return { ok: false, reason: 'Файл пустой или повреждён.' };
-  const h4 = buf.slice(0, 4).toString('hex');
-  const h3 = buf.slice(0, 3).toString('hex');
-  const riff = buf.slice(0, 4).toString('ascii');
-  const t4 = buf.slice(8, 12).toString('ascii');
-
-  if (h3 === 'ffd8ff' || h4 === '89504e47' || (riff === 'RIFF' && t4 === 'WEBP')) {
-    return { ok: true, kind: 'image', label: 'Фотофиксация рукописи (Оригинал изображения)' };
+async function onMsg(m) {
+  if (!m || !m.chat) return;
+  const id = m.chat.id, txt = (m.text || '').trim();
+  if (txt === '/start') { mem.delete(id); return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '🛡️ <b>Human-Made Audio</b>\nОтправьте фото рукописи (JPG/PNG), ZIP с DAW/стемами или сначала текст стиха, а затем фото его рукописи для OCR-сверки.' }); }
+  if (txt && !txt.startsWith('/') && !m.document && !m.photo) {
+    if (words(txt).length < 4) return tg('sendMessage', { chat_id: id, text: '✍️ Отправьте минимум 4 слова, затем фото рукописи.' });
+    mem.set(id, txt); return tg('sendMessage', { chat_id: id, text: '📝 Текст принят! Теперь отправьте фото рукописи этого же стиха.' });
   }
-  if ((riff === 'RIFF' && t4 === 'WAVE') || h4 === '664c6143' || h4 === '4d546864') {
-    return { ok: true, kind: 'audio', label: 'Студийный мастер / MIDI-партитура' };
-  }
-  if (h4 === '504b0304') {
-    const raw = buf.slice(0, Math.min(buf.length, 3000000)).toString('latin1').toLowerCase();
-    const hasDaw = /\.(flp|als|rpp|logicx|ptx|cpr|cubase|aup3)\b/.test(raw);
-    const stems = raw.match(/\.(wav|flac|aiff)\b/g) || [];
-    if (hasDaw || stems.length >= 3) {
-      return { ok: true, kind: 'daw', label: 'Архив студийных исходников (DAW / Мультитрек)' };
-    }
-    return { ok: false, reason: 'В ZIP не найдены файлы проекта DAW (.flp, .als, .rpp) или 3 дорожки WAV/FLAC.' };
-  }
-  return { ok: false, reason: 'Одиночный MP3/OGG или голый TXT без рукописи не подтверждают живое авторство.' };
-}
-
-async function handleMsg(msg) {
-  if (!msg || !msg.chat) return;
-  const chatId = msg.chat.id;
-  const text = (msg.text || '').trim();
-
-  if (text === '/start') {
-    pendingTexts.delete(chatId);
-    await tgApi('sendMessage', {
-      chat_id: chatId, parse_mode: 'HTML',
-      text: '🛡️ <b>Human-Made Audio — Реестр живого авторства</b>\n\n' +
-        '• ✍️ <b>Поэтам:</b> отправьте фото рукописи (JPG/PNG) или сначала текст, а следом — фото его рукописи для OCR-сверки.\n' +
-        '• 🎹 <b>Музыкантам:</b> отправьте ZIP-архив с проектом DAW (.flp, .als, .rpp), мультитрек (3+ WAV/FLAC) или MIDI.'
-    });
-    return;
-  }
-
-  if (text && !text.startsWith('/') && !msg.document && !msg.photo) {
-    if (getWords(text).length < 4) {
-      await tgApi('sendMessage', { chat_id: chatId, text: '✍️ Отправьте текст (минимум 4 слова), затем прикрепите фото рукописи.' });
-      return;
-    }
-    pendingTexts.set(chatId, text);
-    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '📝 <b>Текст принят для OCR-сверки!</b>\nТеперь отправьте <b>фото рукописи этого же стихотворения</b> (JPG/PNG).' });
-    return;
-  }
-  let fileId = null, fileName = 'work_file';
-  if (msg.document) { fileId = msg.document.file_id; fileName = msg.document.file_name || 'doc_file'; }
-  else if (msg.photo && msg.photo.length > 0) { fileId = msg.photo[msg.photo.length - 1].file_id; fileName = `manuscript_${Date.now()}.jpg`; }
-  else return;
-
-  const ext = (fileName.split('.').pop() || '').toLowerCase();
-  const info = await tgApi('getFile', { file_id: fileId });
-  if (!info.ok) return;
-  const buf = await dlTgFile(info.result.file_path);
+  const fId = m.document ? m.document.file_id : (m.photo ? m.photo[m.photo.length - 1].file_id : null);
+  if (!fId) return;
+  const fName = m.document ? (m.document.file_name || 'file') : `manuscript_${Date.now()}.jpg`;
+  const ext = (fName.split('.').pop() || '').toLowerCase();
+  const info = await tg('getFile', { file_id: fId }); if (!info.ok) return;
+  const buf = await new Promise((res) => https.get({ hostname: 'api.' + 'telegram.org', path: `/file/bot${TOKEN}/${info.result.file_path}` }, (r) => { const c = []; r.on('data', (d) => c.push(d)); r.on('end', () => res(Buffer.concat(c))); }));
 
   if (ext === 'txt') {
-    const str = buf.toString('utf8');
-    if (getWords(str).length < 4) {
-      await tgApi('sendMessage', { chat_id: chatId, text: '⛔️ Текстовый файл слишком короткий.' });
-      return;
-    }
-    pendingTexts.set(chatId, str);
-    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '📄 <b>Текстовый файл принят!</b>\nТеперь отправьте <b>фото рукописи на бумаге</b> (JPG/PNG) этого же произведения.' });
-    return;
+    const s = buf.toString('utf8'); if (words(s).length < 4) return tg('sendMessage', { chat_id: id, text: '⛔️ Текст слишком короткий.' });
+    mem.set(id, s); return tg('sendMessage', { chat_id: id, text: '📄 Текстовый файл принят! Теперь отправьте фото рукописи этого произведения.' });
   }
+  const h4 = buf.slice(0, 4).toString('hex'), riff = buf.slice(0, 4).toString('ascii'), t4 = buf.slice(8, 12).toString('ascii');
+  const isImg = h4.startsWith('ffd8ff') || h4 === '89504e47' || (riff === 'RIFF' && t4 === 'WEBP');
+  const isStd = (riff === 'RIFF' && t4 === 'WAVE') || h4 === '664c6143' || h4 === '4d546864' || h4 === '504b0304';
+  if (!isImg && !isStd) return tg('sendMessage', { chat_id: id, text: '⛔️ Отклонено: нужен оригинал фото рукописи (JPG/PNG), WAV/FLAC/MIDI или ZIP с DAW.' });
 
-  const chk = checkMagic(buf);
-  if (!chk.ok) {
-    await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: `⛔️ <b>Сертификация отклонена:</b>\n${chk.reason}` });
-    return;
-  }
-
-  if (chk.kind === 'image') {
-    await tgApi('sendMessage', { chat_id: chatId, text: '🔍 Оптический сканер (OCR) проверяет рукопись на фото...' });
-    const rec = await ocrImage(buf, ext);
-    if (rec && getWords(rec).length < 3) {
-      await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '⛔️ <b>Отклонено: на фото не распознан читаемый текст рукописи.</b>' });
-      return;
-    }
-    const ref = pendingTexts.get(chatId);
+  let label = isImg ? 'Фотофиксация рукописи' : 'Студийный мастер / DAW';
+  if (isImg) {
+    await tg('sendMessage', { chat_id: id, text: '🔍 Сканируем рукопись (OCR)...' });
+    const rec = await ocr(buf, ext);
+    if (rec && words(rec).length < 3) return tg('sendMessage', { chat_id: id, text: '⛔️ Отклонено: на фото не распознан читаемый текст.' });
+    const ref = mem.get(id);
     if (ref && rec) {
-      const score = compareTexts(ref, rec);
-      pendingTexts.delete(chatId);
-      if (score < 0.25) {
-        await tgApi('sendMessage', {
-          chat_id: chatId, parse_mode: 'HTML',
-          text: `⛔️ <b>Отклонено: текст на фото не совпадает с отправленным произведением!</b>\nСовпадение слов: <b>${Math.round(score * 100)}%</b> (нужно минимум 25%).`
-        });
-        return;
-      }
-      chk.label = `Фото рукописи + OCR-сверка с текстом (${Math.round(score * 100)}% совпадения)`;
+      const sc = sim(ref, rec); mem.delete(id);
+      if (sc < 0.25) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: `⛔️ <b>Отклонено: текст на фото не совпадает со стихом!</b> Совпадение: ${Math.round(sc * 100)}%.` });
+      label = `Фото рукописи + OCR-сверка (${Math.round(sc * 100)}%)`;
     }
   }
-
   const h32 = crypto.createHash('sha256').update(buf).digest();
   try {
-    const ots = await stampHash(h32);
-    const cap = `✅ <b>Авторство зафиксировано в блокчейне Bitcoin!</b>\n\n📂 <b>Экспертиза:</b> ${chk.label}\n🔐 <b>SHA-256:</b> <code>${h32.toString('hex')}</code>\n\n⏳ <i>Включение хэша в блок Bitcoin занимает 1–2 часа. Сохраните файл .ots вместе с исходником без изменений.</i>`;
-    await tgSendDoc(chatId, ots, `${fileName}.ots`, cap);
-  } catch (err) {
-    await tgApi('sendMessage', { chat_id: chatId, text: '⚠️ Временная ошибка календаря OpenTimestamps. Повторите через минуту.' });
-  }
+    const ots = await stamp(h32);
+    await sendDoc(id, ots, `${fName}.ots`, `✅ <b>Зафиксировано в Bitcoin!</b>\n📂 ${label}\n🔐 <code>${h32.toString('hex')}</code>\n⏳ <i>Блок Bitcoin подтверждается за 1–2 часа.</i>`);
+  } catch (e) { await tg('sendMessage', { chat_id: id, text: '⚠️ Ошибка календаря OTS, повторите через минуту.' }); }
 }
 
-let offset = 0;
-async function pollBot() {
-  if (!BOT_TOKEN) return;
-  try {
-    const res = await tgApi('getUpdates', { offset, timeout: 25 });
-    if (res.ok && Array.isArray(res.result)) {
-      for (const u of res.result) {
-        offset = u.update_id + 1;
-        if (u.message) handleMsg(u.message).catch(() => {});
-      }
-    }
-  } catch (e) {}
-  setTimeout(pollBot, 500);
+let off = 0;
+async function poll() {
+  if (!TOKEN) return;
+  const r = await tg('getUpdates', { offset: off, timeout: 25 });
+  if (r.ok && r.result) for (const u of r.result) { off = u.update_id + 1; if (u.message) onMsg(u.message).catch(() => {}); }
+  setTimeout(poll, 500);
 }
 
-const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (req.method === 'POST' && req.url === '/digest') {
-    const chunks = [];
-    req.on('data', (c) => chunks.push(c));
-    req.on('end', async () => {
-      try {
-        const body = Buffer.concat(chunks);
-        if (body.length !== 32) { res.writeHead(400); res.end('Invalid SHA-256'); return; }
-        const ots = await stampHash(body);
-        res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
-        res.end(ots);
-      } catch (e) { res.writeHead(502); res.end('Gateway error'); }
+    const c = []; req.on('data', (d) => c.push(d));
+    return req.on('end', async () => {
+      try { const b = Buffer.concat(c); if (b.length !== 32) { res.writeHead(400); return res.end('Bad hash'); } const ots = await stamp(b); res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); res.end(ots); }
+      catch (e) { res.writeHead(502); res.end('Error'); }
     });
-    return;
   }
-  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-  res.end('Human-Made Audio OTS Gateway & OCR Bot Active');
-});
-
-server.listen(PORT, () => { if (BOT_TOKEN) pollBot(); });
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('HMA Gateway & OCR Bot OK');
+}).listen(PORT, () => { if (TOKEN) poll(); });
