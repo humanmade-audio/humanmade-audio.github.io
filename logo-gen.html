@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<body style="background:#0b0e14;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#fbbf24;font-family:sans-serif">
+  <p>Зажмите картинку ниже и выберите «Сохранить изображение»:</p>
+  <img id="res" style="width:90%;max-width:450px;border-radius:12px">
+  <canvas id="c" width="1000" height="1000" style="display:none"></canvas>
+  <script>
+    var c = document.getElementById('c'), x = c.getContext('2d'), i = new Image();
+    i.onload = function () {
+      x.fillStyle = '#0b0e14'; x.fillRect(0, 0, 1000, 1000);
+      var g = x.createLinearGradient(0, 0, 1000, 1000);
+      g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#f59e0b'); g.addColorStop(1, '#92400e');
+      x.save(); x.shadowColor = 'rgba(245,158,11,0.85)'; x.shadowBlur = 45;
+      x.beginPath(); x.arc(500, 500, 455, 0, Math.PI * 2); x.lineWidth = 26; x.strokeStyle = g; x.stroke(); x.restore();
+      x.beginPath(); x.arc(500, 500, 418, 0, Math.PI * 2); x.lineWidth = 6; x.strokeStyle = '#fde68a'; x.stroke();
+      x.save(); x.beginPath(); x.arc(500, 500, 404, 0, Math.PI * 2); x.clip();
+      x.filter = 'saturate(1.45) brightness(1.08) contrast(1.06)';
+      x.drawImage(i, 96, 96, 808, 808); x.restore();
+      document.getElementById('res').src = c.toDataURL('image/jpeg', 0.96);
+    };
+    i.src = 'logo.jpg?v=1';
+  </script>
+</body>
+</html>
