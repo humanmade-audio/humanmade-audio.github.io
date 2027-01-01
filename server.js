@@ -273,3 +273,19 @@ let off = 0;
 async function poll() {
   if (!TOKEN) return;
   const r = await tg('getUpdates', { offset: off, timeout: 25 });
+  if (r.ok && r.result) for (const u of r.result) { off = u.update_id + 1; if (u.message) onMsg(u.message).catch(() => {}); }
+  setTimeout(poll, 500);
+}
+
+http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  if (req.method === 'POST' && req.url === '/digest') {
+    const c = new Array(); req.on('data', (d) => c.push(d));
+    return req.on('end', async () => {
+      try { const b = Buffer.concat(c); if (b.length !== 32) { res.writeHead(400); return res.end('Bad hash'); } const ots = await stamp(b); res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); res.end(ots); }
+      catch (e) { res.writeHead(502); res.end('Error'); }
+    });
+  }
+  res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('OK');
+}).listen(PORT, () => { if (TOKEN) poll(); });
