@@ -1,7 +1,6 @@
 import http from 'http';
 import https from 'https';
 import crypto from 'crypto';
-import Tesseract from 'tesseract.js';
 
 const PORT = process.env.PORT || 80;
 const BOT_TOKEN = process.env.BOT_TOKEN;
@@ -46,6 +45,38 @@ async function stampHash(hash32) {
     } catch (e) {}
   }
   throw new Error('Calendars unreachable');
+}
+
+function ocrImage(buf, ext) {
+  return new Promise((resolve) => {
+    const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+    const b64 = `data:${mime};base64,${buf.toString('base64')}`;
+    const postData = 'apikey=helloworld&language=rus&OCREngine=2&base64Image=' + encodeURIComponent(b64);
+    const req = https.request({
+      hostname: 'api.' + 'ocr.space',
+      path: '/parse/image',
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Content-Length': Buffer.byteLength(postData)
+      },
+      timeout: 20000
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(Buffer.concat(chunks).toString());
+          const txt = (json.ParsedResults && json.ParsedResults[0] && json.ParsedResults[0].ParsedText) || '';
+          resolve(txt);
+        } catch (e) { resolve(''); }
+      });
+    });
+    req.on('error', () => resolve(''));
+    req.on('timeout', () => { req.destroy(); resolve(''); });
+    req.write(postData);
+    req.end();
+  });
 }
 
 function tgApi(method, payload) {
@@ -197,27 +228,24 @@ async function handleMsg(msg) {
 
   if (chk.kind === 'image') {
     await tgApi('sendMessage', { chat_id: chatId, text: '🔍 Оптический сканер (OCR) проверяет рукопись на фото...' });
-    try {
-      const ocr = await Tesseract.recognize(buf, 'rus+eng');
-      const rec = (ocr && ocr.data && ocr.data.text) || '';
-      if (getWords(rec).length < 3) {
-        await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '⛔️ <b>Отклонено: на фото не распознан читаемый текст рукописи.</b>' });
+    const rec = await ocrImage(buf, ext);
+    if (rec && getWords(rec).length < 3) {
+      await tgApi('sendMessage', { chat_id: chatId, parse_mode: 'HTML', text: '⛔️ <b>Отклонено: на фото не распознан читаемый текст рукописи.</b>' });
+      return;
+    }
+    const ref = pendingTexts.get(chatId);
+    if (ref && rec) {
+      const score = compareTexts(ref, rec);
+      pendingTexts.delete(chatId);
+      if (score < 0.25) {
+        await tgApi('sendMessage', {
+          chat_id: chatId, parse_mode: 'HTML',
+          text: `⛔️ <b>Отклонено: текст на фото не совпадает с отправленным произведением!</b>\nСовпадение слов: <b>${Math.round(score * 100)}%</b> (нужно минимум 25%).`
+        });
         return;
       }
-      const ref = pendingTexts.get(chatId);
-      if (ref) {
-        const score = compareTexts(ref, rec);
-        pendingTexts.delete(chatId);
-        if (score < 0.25) {
-          await tgApi('sendMessage', {
-            chat_id: chatId, parse_mode: 'HTML',
-            text: `⛔️ <b>Отклонено: текст на фото не совпадает с отправленным произведением!</b>\nСовпадение слов: <b>${Math.round(score * 100)}%</b> (нужно минимум 25%).`
-          });
-          return;
-        }
-        chk.label = `Фото рукописи + OCR-сверка с текстом (${Math.round(score * 100)}% совпадения)`;
-      }
-    } catch (e) {}
+      chk.label = `Фото рукописи + OCR-сверка с текстом (${Math.round(score * 100)}% совпадения)`;
+    }
   }
 
   const h32 = crypto.createHash('sha256').update(buf).digest();
