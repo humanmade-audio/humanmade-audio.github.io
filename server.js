@@ -64,54 +64,53 @@ function ocr(buf, ext) {
   });
 }
 function buildCertHtml(d) {
-  const qrUrl = 'https://api.' + 'https://qrserver.com' + encodeURIComponent(SITE + '?hash=' + d.hashHex);
   return `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ${d.certId}</title>
 <style>
 *{box-sizing:border-box}body{font-family:'Georgia',serif;background:#0b0e14;padding:20px;color:#111827;margin:0}
-.sheet{max-width:780px;margin:0 auto;background:#fffdf9;border:8px double #b45309;padding:32px 36px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #d97706;padding-bottom:16px;margin-bottom:20px}
+.sheet{max-width:780px;margin:0 auto;background:#fffdf9;border:8px double #b45309;padding:30px 36px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #d97706;padding-bottom:14px;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:14px}
-.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#fef08a,#f59e0b,#92400e)}
-.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#fef08a,#f59e0b,#92400e);flex-shrink:0}
 .bname{font-family:sans-serif;font-weight:900;font-size:17px;letter-spacing:1px;color:#0b0e14}.bname span{color:#d97706}
-.bsub{font-family:sans-serif;font-size:10px;color:#6b7280;text-transform:uppercase;margin-top:2px}
+.bsub{font-family:sans-serif;font-size:9.5px;color:#6b7280;text-transform:uppercase;margin-top:2px}
 .reg{text-align:right;font-family:sans-serif}
 .reg-num{font-size:13.5px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;padding:5px 10px;border-radius:6px}
 .reg-dt{font-size:11px;color:#4b5563;margin-top:4px}
-h1{text-align:center;color:#78350f;font-size:21px;letter-spacing:1.5px;margin:0 0 4px;text-transform:uppercase}
-.subtitle{text-align:center;font-family:sans-serif;font-size:11px;color:#92400e;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:18px}
-.grid{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:14px 18px;margin-bottom:16px}
+h1{text-align:center;color:#78350f;font-size:19.5px;letter-spacing:1.2px;margin:0 0 4px;text-transform:uppercase}
+.subtitle{text-align:center;font-family:sans-serif;font-size:10.5px;color:#92400e;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px}
+.grid{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:14px 18px;margin-bottom:14px}
 .row{margin:7px 0;font-size:13.5px;line-height:1.45}.row b{color:#78350f}
-.hash-box{background:#0b0e14;color:#fbbf24;padding:11px 14px;border-radius:8px;border:1px solid #d97706;margin-bottom:16px}
-.hash-lbl{font-family:sans-serif;font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.hash-box{background:#0b0e14;color:#fbbf24;padding:11px 14px;border-radius:8px;border:1px solid #d97706;margin-bottom:14px}
+.hash-lbl{font-family:sans-serif;font-size:9.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .hash-val{font-family:monospace;font-size:12px;word-break:break-all}
-.ftr{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #e5e7eb;padding-top:14px}
+.ftr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #e5e7eb;padding-top:14px}
 .law{font-size:10.5px;color:#374151;line-height:1.45;flex:1}
-.seal{width:92px;height:92px;border-radius:50%;border:3px double #b45309;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:8px;font-weight:800;color:#92400e;transform:rotate(-8deg);flex-shrink:0;background:rgba(254,243,199,.45)}
-.qr{width:92px;height:92px;border:1px solid #d97706;padding:3px;background:#fff;flex-shrink:0}
+.seal{width:94px;height:94px;border-radius:50%;border:3px double #b45309;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:8px;font-weight:800;color:#92400e;transform:rotate(-8deg);flex-shrink:0;background:rgba(254,243,199,.45)}
+.vbadge{border:1.5px solid #d97706;background:#fffbeb;padding:8px 10px;border-radius:6px;text-align:center;font-family:monospace;font-size:9.5px;color:#78350f;flex-shrink:0;width:110px}
 .btn{display:block;width:250px;margin:18px auto 0;padding:11px;background:#d97706;color:#fff;text-align:center;text-decoration:none;font-family:sans-serif;font-weight:700;font-size:14px;border-radius:8px}
 @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;max-width:100%}.btn{display:none}}
 </style></head><body><div class="sheet">
-<div class="hdr"><div class="brand"><div class="ring"><img src="${LOGO}" alt="HMA"></div>
-<div><div class="bname">HUMAN-MADE <span>AUDIO</span></div><div class="bsub">Криптографический реестр авторского права</div></div></div>
+<div class="hdr"><div class="brand"><div class="ring"><svg viewBox="0 0 100 100" width="58" height="58"><circle cx="50" cy="50" r="48" fill="#0b0e14"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fde68a" stroke-width="1" stroke-dasharray="3 2"/><text x="50" y="55" text-anchor="middle" fill="#fbbf24" font-family="Georgia,serif" font-weight="bold" font-size="22">HMA</text><text x="50" y="70" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="7" letter-spacing="1.5">VERIFIED</text></svg></div>
+<div><div class="bname">HUMAN-MADE <span>AUDIO</span></div><div class="bsub">Криптографический реестр фиксации авторского приоритета</div></div></div>
 <div class="reg"><div class="reg-num">№ ${d.certId}</div><div class="reg-dt">${d.utcDate}</div></div></div>
-<h1>СЕРТИФИКАТ ДЕПОНИРОВАНИЯ</h1>
-<div class="subtitle">Подтверждение приоритета человеческого авторства</div>
+<h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1>
+<div class="subtitle">Удостоверение времени создания и человеческого авторства (Zero-Knowledge)</div>
 <div class="grid">
 <div class="row"><b>Правообладатель (Заявитель):</b> ${d.fullName}</div>
 <div class="row"><b>Наименование произведения:</b> ${d.workTitle}</div>
 <div class="row"><b>Автор слов / стихов:</b> ${d.lyricsAuthor}</div>
 <div class="row"><b>Автор музыки / битов / аранжировки:</b> ${d.musicAuthor}</div>
-<div class="row"><b>Депонированный файл-носитель:</b> ${d.fName}</div>
+<div class="row"><b>Зафиксированный объект (контрольный файл):</b> ${d.fName}</div>
 <div class="row"><b>Заключение экспертизы:</b> ${d.label}</div>
-<div class="row"><b>Реестр фиксации:</b> Блокчейн Bitcoin (OpenTimestamps · Zero-Knowledge)</div>
+<div class="row"><b>Протокол фиксации времени:</b> Блокчейн Bitcoin (OpenTimestamps · Без хранения файла)</div>
 </div>
 <div class="hash-box"><div class="hash-lbl">Криптографический цифровой отпечаток объекта (SHA-256)</div><div class="hash-val">${d.hashHex}</div></div>
-<div class="ftr"><div class="law"><b>Правовое основание:</b> Настоящий сертификат удостоверяет существование указанного объекта в неизменном виде на дату и время фиксации в распределённом реестре Bitcoin. В соответствии со ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ авторское право возникает в силу факта создания произведения творческим трудом человека без применения генеративных нейросетей.</div>
+<div class="ftr"><div class="law"><b>Правовое основание:</b> Настоящий сертификат удостоверяет факт существования указанного цифрового объекта в неизменном виде на дату и время фиксации его хэш-образа SHA-256 в распределённом реестре Bitcoin (без передачи и хранения самого файла на сервере). В соответствии со ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ авторское право возникает в силу факта создания произведения творческим трудом человека без генерации нейросетями.</div>
 <div class="seal">VERIFIED<br>HUMAN-MADE<br>★ BITCOIN ★<br>TIMESTAMP</div>
-<img src="${qrUrl}" class="qr" alt="QR"></div>
+<div class="vbadge"><b>OTS PROOF</b><br>ID: ${d.certId}<br>SHA-256<br>VERIFIED</div></div>
 <a href="javascript:window.print()" class="btn">🖨 Распечатать / Сохранить PDF (А4)</a></div></body></html>`;
 }
+
 
 function sendDoc(id, buf, name, cap, kbObj) {
   return new Promise((res) => {
