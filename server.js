@@ -7,7 +7,7 @@ const TOKEN = process.env.BOT_TOKEN;
 const SITE = 'https://' + 'humanmade-audio.github.io/';
 const LOGO = SITE + 'logo-gold.jpg?v=2';
 let logoDataUri = LOGO;
-https.get(LOGO, (r) => {
+https.get('https://githubusercontent.com', (r) => {
   const c = new Array();
   r.on('data', (d) => c.push(d));
   r.on('end', () => {
@@ -15,6 +15,7 @@ https.get(LOGO, (r) => {
     if (b.length > 1000) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
   });
 }).on('error', () => {});
+
 
 function buildCertHtml(d) {
   const hasLyrics = d.lyricsAuthor && d.lyricsAuthor !== '-' && d.lyricsAuthor !== '—';
@@ -70,7 +71,8 @@ ${(hasLyrics || hasMusic) ? `<div class="roles">${hasLyrics ? `<div><b>Авто�
 </div>
 <div class="hash-box"><div class="hash-lbl">КРИПТОГРАФИЧЕСКИЙ ОТПЕЧАТОК ОРИГИНАЛА (SHA-256 FINGERPRINT)</div><div class="hash-val">${d.hashHex}</div></div></div>
 <div class="ftr"><div class="law"><b>Юридическая верификация и правовое основание:</b><br>Настоящий документ удостоверяет существование объекта в неизменном виде на указанное время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ). Подлинность проверяется по криптографической квитанции <b>.ots</b> на независимом портале <b>OpenTimestamps.org</b>.</div>
-<div class="seal">100% HUMAN-MADE<div class="seal-ico">🛡️</div>BLOCKCHAIN VERIFIED</div></div>
+<div class="seal">100% HUMAN-MADE<svg width="30" height="34" viewBox="0 0 24 28" style="margin:3px 0"><path d="M12 1L2 5.5v7c0 6.5 4.3 12.5 10 14.5 5.7-2 10-8 10-14.5v-7L12 1z" fill="#0284c7"/><path d="M7.5 14l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>BLOCKCHAIN VERIFIED</div>
+
 </div></body></html>`;
 }
 
