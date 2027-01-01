@@ -228,4 +228,5 @@
     ba.href = 'https://t.me'; ba.target = '_blank';
     ft.appendChild(ba);
   }
+document.querySelectorAll('img:not([data-keep])').forEach(function (im) { im.style.display = 'none'; });
 })();
