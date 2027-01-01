@@ -2,63 +2,75 @@
   var GW = 'https://' + 'hma-ots-radmuzin.msk1.amvera.tech/digest';
   var BOT = '@humanmade_supportbot';
   var LINK = 'https://' + 't.me/' + 'humanmade_supportbot';
-  var NS = 'http://' + 'www.w3.org/' + '2000/svg';
+  var LOGO_URL = 'logo.jpg?v=1';
 
-  // Точная векторная копия вашей эмблемы из Telegram-бота (объёмный золотой щит + волна + детальное гусиное перо)
-  var SVG =
-    '<svg viewBox="0 0 120 120" width="42" height="42" xmlns="' + NS + '" style="flex-shrink:0;border-radius:50%;">' +
-      '<defs>' +
-        '<linearGradient id="gRim" x1="0%" y1="0%" x2="100%" y2="100%">' +
-          '<stop offset="0%" stop-color="#fef08a"/>' +
-          '<stop offset="45%" stop-color="#f59e0b"/>' +
-          '<stop offset="100%" stop-color="#92400e"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="gFeather" x1="100%" y1="0%" x2="0%" y2="100%">' +
-          '<stop offset="0%" stop-color="#fef08a"/>' +
-          '<stop offset="50%" stop-color="#fbbf24"/>' +
-          '<stop offset="100%" stop-color="#b45309"/>' +
-        '</linearGradient>' +
-      '</defs>' +
-      '<circle cx="60" cy="60" r="58" fill="#0b0e14" stroke="rgba(245,158,11,0.22)" stroke-width="1.5"/>' +
-      '<path d="M60 12 L100 26 V58 C100 84 81 102 60 111 C39 102 20 84 20 58 V26 Z" fill="#0d1117" stroke="url(#gRim)" stroke-width="5.5" stroke-linejoin="round"/>' +
-      '<path d="M60 18 L94 30 V58 C94 80 78 96 60 104 C42 96 26 80 26 58 V30 Z" fill="none" stroke="#fde68a" stroke-width="1.2" opacity="0.65"/>' +
-      '<path d="M25 63 H34 L38 51 L43 75 L48 56 C52 54 55 58 58 62 L63 66 L68 53 L73 76 L78 49 L82 68 L86 63 H95" fill="none" stroke="url(#gRim)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M84 22 C73 24 62 32 54 43 L60 45 L51 48 C47 54 44 61 42 68 L49 67 L41 72 L39 78 L46 77 C56 74 66 66 73 56 L67 54 L76 51 C81 42 84 31 84 22 Z" fill="url(#gFeather)" stroke="#0b0e14" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<path d="M35 88 C47 67 63 45 84 22" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>' +
-    '</svg>';
-
-  var ico = document.querySelector('link[rel*="icon"]') || document.createElement('link');
-  ico.rel = 'icon'; ico.href = 'data:image/svg+xml,' + encodeURIComponent(SVG);
-  if (!ico.parentNode) document.head.appendChild(ico);
-
-  var hdr = document.querySelector('header');
-  if (hdr) {
-    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#0b0e14;border-bottom:1px solid rgba(245,158,11,0.25);position:sticky;top:0;z-index:50;';
-    var left = hdr.querySelector('a:first-child, div:first-child');
-    if (left) left.innerHTML = '<div style="display:flex;align-items:center;gap:9px;">' + SVG + '<div style="line-height:1.2;"><div style="font-weight:800;font-size:14px;color:#fff;white-space:nowrap;">HUMAN-MADE <span style="color:#f59e0b;">AUDIO</span></div><div style="font-size:10px;color:#9ca3af;white-space:nowrap;">Криптографический реестр авторского права</div></div></div>';
-    var btn = hdr.querySelector('button, a:last-child');
-    if (btn && btn !== left) { btn.style.cssText = 'background:#f59e0b;color:#0b0e14;font-weight:700;font-size:12px;padding:8px 11px;border-radius:8px;border:none;white-space:nowrap;flex-shrink:0;text-decoration:none;'; btn.textContent = 'Зафиксировать'; }
+  function el(tag, css, text) {
+    var d = document.createElement(tag);
+    if (css) d.style.cssText = css;
+    if (text !== undefined) d.textContent = text;
+    return d;
   }
 
-  // 1. Заменяем "напевку" на "начитку"
-  function fixNapivkaText() {
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && /напевк/i.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/напевку/gi, 'начитку').replace(/напевка/gi, 'начитка');
+  // 0. Ставим logo.jpg на иконку вкладки браузера (favicon)
+  var ico = document.querySelector('link[rel*="icon"]') || document.createElement('link');
+  ico.rel = 'icon';
+  ico.href = LOGO_URL;
+  if (!ico.parentNode) document.head.appendChild(ico);
+
+  // 1. Шапка: ваш 3D-логотип logo.jpg с усиленным золотом внутри сияющего Вселенского круга
+  var hdr = document.querySelector('header');
+  if (hdr) {
+    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#0b0e14;border-bottom:1px solid rgba(245,158,11,0.28);position:sticky;top:0;z-index:50;';
+    var left = hdr.querySelector('a:first-child, div:first-child');
+    if (left) {
+      left.textContent = '';
+      var wrap = el('div', 'display:flex;align-items:center;gap:10px;');
+      var ring = el('div', 'width:44px;height:44px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#fef08a,#f59e0b,#92400e);box-shadow:0 0 14px rgba(245,158,11,0.5);flex-shrink:0;display:flex;align-items:center;justify-content:center;');
+      var logoImg = document.createElement('img');
+      logoImg.src = LOGO_URL;
+      logoImg.alt = 'Human-Made Audio';
+      logoImg.setAttribute('data-hma-keep', '1');
+      logoImg.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;filter:saturate(1.45) brightness(1.08) contrast(1.06);display:block;';
+      ring.appendChild(logoImg);
+
+      var titles = el('div', 'line-height:1.2;');
+      var t1 = el('div', 'font-weight:800;font-size:14px;color:#fff;white-space:nowrap;');
+      t1.appendChild(document.createTextNode('HUMAN-MADE '));
+      t1.appendChild(el('span', 'color:#f59e0b;', 'AUDIO'));
+      var t2 = el('div', 'font-size:10px;color:#9ca3af;white-space:nowrap;', 'Криптографический реестр авторского права');
+      titles.appendChild(t1);
+      titles.appendChild(t2);
+
+      wrap.appendChild(ring);
+      wrap.appendChild(titles);
+      left.appendChild(wrap);
+    }
+    var btn = hdr.querySelector('button, a:last-child');
+    if (btn && btn !== left) {
+      btn.style.cssText = 'background:#f59e0b;color:#0b0e14;font-weight:700;font-size:12px;padding:8px 11px;border-radius:8px;border:none;white-space:nowrap;flex-shrink:0;text-decoration:none;';
+      btn.textContent = 'Зафиксировать';
+    }
+  }
+
+  // 2. Заменяем "напевку" на "начитку"
+  function fixText() {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue && /напевк/i.test(n.nodeValue)) {
+        n.nodeValue = n.nodeValue.replace(/напевку/gi, 'начитку').replace(/напевка/gi, 'начитка');
       }
     }
   }
-  fixNapivkaText();
-  var roleSel = document.querySelector('select');
-  if (roleSel) roleSel.addEventListener('change', function () { setTimeout(fixNapivkaText, 50); });
+  fixText();
+  var sel = document.querySelector('select');
+  if (sel) sel.addEventListener('change', function () { setTimeout(fixText, 50); });
 
-  // 2. Показываем главную обложку KAIRO на первом экране + все 4 обложки карточек примеров
-  var allImgs = Array.from(document.querySelectorAll('img'));
-  if (allImgs[0]) {
-    allImgs[0].style.display = 'block';
-    if (allImgs[0].parentElement) allImgs[0].parentElement.style.display = 'block';
+  // 3. Защищаем логотип в шапке, главную обложку KAIRO на первом экране и все 4 обложки примеров
+  var contentImgs = Array.from(document.querySelectorAll('img:not([data-hma-keep])'));
+  if (contentImgs[0]) {
+    contentImgs[0].setAttribute('data-hma-keep', '1');
+    contentImgs[0].style.display = 'block';
+    if (contentImgs[0].parentElement) contentImgs[0].parentElement.style.display = 'block';
   }
 
   document.querySelectorAll('div').forEach(function (c) {
@@ -66,6 +78,7 @@
     if (c.children.length >= 2 && /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(t) && t.length < 320) {
       var imgs = c.querySelectorAll('img');
       if (imgs[0]) {
+        imgs[0].setAttribute('data-hma-keep', '1');
         imgs[0].style.display = 'block';
         if (imgs[0].parentElement) imgs[0].parentElement.style.display = 'block';
       }
@@ -73,20 +86,18 @@
     }
   });
 
-  // 3. Скрываем ТОЛЬКО две синие картинки-заглушки (под полем загрузки файла и под Шагом 2)
+  // 4. Скрываем только две синие иллюстрации-заглушки между полем загрузки и тарифами
   var inp = document.querySelector('input[type="file"]');
   var step2Btn = null;
   document.querySelectorAll('button').forEach(function (b) {
     if (b.textContent && b.textContent.indexOf('Зафиксировать в блокчейне') > -1) step2Btn = b;
   });
 
-  allImgs.forEach(function (im, idx) {
-    if (idx === 0) return;
-    var box = im.closest('div');
-    var p = box ? box.parentElement : null;
+  contentImgs.forEach(function (im) {
+    if (im.getAttribute('data-hma-keep') === '1') return;
+    var box = im.closest('div'), p = box ? box.parentElement : null;
     var fullTxt = ((p ? p.innerText : '') + ' ' + (box ? box.innerText : '')).trim();
-    var isExample = /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(fullTxt);
-    if (isExample) return;
+    if (/Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(fullTxt)) return;
 
     var isAfterUpload = inp && (inp.compareDocumentPosition(im) & Node.DOCUMENT_POSITION_FOLLOWING);
     var isBeforePricing = true;
@@ -101,7 +112,7 @@
     }
   });
 
-  // 4. Скрываем кнопку "Печать / Сохранить сертификат в PDF (А4)" до успешной фиксации в блокчейне
+  // 5. Скрываем кнопку печати сертификата А4 до успешной фиксации в блокчейне
   var printCertBtn = null;
   document.querySelectorAll('button').forEach(function (b) {
     if (b.textContent && b.textContent.indexOf('Печать / Сохранить сертификат') > -1) {
@@ -110,46 +121,60 @@
     }
   });
 
-  // 5. Памятка на Шаге 1 (приватность и форматы допуска)
+  // 6. Памятка на Шаге 1 (0 байт на сервер)
   if (inp && !document.getElementById('hma-memo')) {
-    var m = document.createElement('div');
+    var m = el('div', 'margin:12px 0;padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);color:#e5e7eb;font-size:12.5px;line-height:1.55;text-align:left;');
     m.id = 'hma-memo';
-    m.style.cssText = 'margin:12px 0;padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);color:#e5e7eb;font-size:12.5px;line-height:1.5;text-align:left;';
-    m.innerHTML =
-      '<b style="color:#fbbf24;">📌 Памятка по исходникам (0 байт на сервер):</b><br>' +
-      '• <b>Приватность:</b> хэш SHA-256 считается локально в вашем браузере.<br>' +
-      '• <b>Принимаются:</b> фото рукописей (JPG/PNG), студийные WAV/FLAC/MIDI и ZIP с проектами DAW (.flp, .als, .rpp).';
+    m.appendChild(el('div', 'font-weight:700;color:#fbbf24;margin-bottom:4px;', '📌 Памятка по исходникам (0 байт на сервер):'));
+    m.appendChild(el('div', '', '• Приватность: хэш SHA-256 считается локально в вашем браузере.'));
+    m.appendChild(el('div', '', '• Принимаются: фото рукописей (JPG/PNG), студийные WAV/FLAC/MIDI и ZIP с проектами DAW (.flp, .als, .rpp).'));
     var dz = inp.closest('div');
     if (dz && dz.parentNode) dz.parentNode.insertBefore(m, dz);
   }
 
-  // 6. На Шаге 2 добавляем юридический чекбокс + памятку про 1-2 часа Bitcoin + сверку для лейблов
-  var legalCheckbox = null;
+  // 7. Юридический чекбокс + памятка про 1-2 часа Bitcoin + сверка для лейблов на Шаге 2
+  var legalChk = null;
   if (step2Btn && !document.getElementById('hma-legal-wrap')) {
-    var step2Card = step2Btn.closest('div');
+    var card2 = step2Btn.closest('div');
+    var lw = el('label', 'display:flex;align-items:flex-start;gap:10px;margin:12px 0 14px;padding:10px 12px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;font-size:12px;line-height:1.45;text-align:left;cursor:pointer;');
+    lw.id = 'hma-legal-wrap';
+    legalChk = document.createElement('input');
+    legalChk.type = 'checkbox';
+    legalChk.style.cssText = 'margin-top:2px;width:16px;height:16px;accent-color:#10b981;flex-shrink:0;';
+    lw.appendChild(legalChk);
+    lw.appendChild(el('span', '', 'Юридически подтверждаю, что произведение создано творческим трудом человека без генерации основного материала нейросетями (Suno, Udio, ChatGPT и др.). Ст. 5(2) Бернской конвенции.'));
+    step2Btn.parentNode.insertBefore(lw, step2Btn);
 
-    var legalWrap = document.createElement('label');
-    legalWrap.id = 'hma-legal-wrap';
-    legalWrap.style.cssText = 'display:flex;align-items:flex-start;gap:10px;margin:12px 0 14px;padding:10px 12px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;font-size:12px;line-height:1.45;text-align:left;cursor:pointer;';
-    legalWrap.innerHTML =
-      '<input type="checkbox" id="hma-legal-chk" style="margin-top:2px;width:16px;height:16px;accent-color:#10b981;flex-shrink:0;cursor:pointer;">' +
-      '<span><b>Юридически подтверждаю</b>, что произведение создано творческим трудом человека без генерации основного материала нейросетями (Suno, Udio, ChatGPT и др.). Ст. 5(2) Бернской конвенции.</span>';
-    step2Btn.parentNode.insertBefore(legalWrap, step2Btn);
-    legalCheckbox = document.getElementById('hma-legal-chk');
-
-    var note = document.createElement('div');
+    var note = el('div', 'margin-top:14px;padding:11px 13px;border-radius:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.35);color:#dbeafe;font-size:12px;line-height:1.5;text-align:left;');
     note.id = 'hma-btc-note';
-    note.style.cssText = 'margin-top:14px;padding:11px 13px;border-radius:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.35);color:#dbeafe;font-size:12px;line-height:1.5;text-align:left;';
-    note.innerHTML =
-      '<b style="color:#93c5fd;">⏳ Важно при проверке на OpenTimestamps.org:</b><br>' +
-      '• Квитанция <code>.ots</code> скачивается мгновенно, но запись хэша в блок <b>Bitcoin занимает 1–2 часа</b>.<br>' +
-      '• Если проверить квитанцию сразу, сайт покажет статус ожидания (<i>Pending attestation</i>) — это нормально, просто проверьте её повторно через 1–2 часа.<br>' +
-      '• Обязательно сохраните <b>два файла вместе</b> (ваш исходник без изменений + файл <code>.ots</code>).';
-    if (step2Card) step2Card.appendChild(note);
+    note.appendChild(el('div', 'font-weight:700;color:#93c5fd;margin-bottom:4px;', '⏳ Важно при проверке на OpenTimestamps.org:'));
+    note.appendChild(el('div', '', '• Квитанция .ots скачивается мгновенно, но запись хэша в блок Bitcoin занимает 1–2 часа.'));
+    note.appendChild(el('div', '', '• Если проверить квитанцию сразу, сайт покажет статус ожидания (Pending attestation) — это нормально, просто проверьте её повторно через 1–2 часа.'));
+    note.appendChild(el('div', '', '• Обязательно сохраните два файла вместе (ваш исходник без изменений + файл .ots).'));
+    if (card2) card2.appendChild(note);
 
-    var verifyBox = document.createElement('div');
-    verifyBox.id = 'hma-label-verify';
-    verifyBox.style.cssText = 'margin-top:16px;padding:14px;border-radius:12px;background:rgba(17,24,39,0.85);border:1px solid rgba(255,255,255,0.1);text-align:left;';
-    verifyBox.innerHTML =
-      '<div style="font-weight:700;font-size:14px;color:#fff;margin-bottom:4px;">🔍 Проверка подлинности (для лейблов и заказчиков)</div>' +
-      '<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">Вставьте SHA-256 хэш из сертификата и выберите исходный файл автора, чтобы убедиться в их 100% совпадении:</div>' +
+    var vbox = el('div', 'margin-top:16px;padding:14px;border-radius:12px;background:rgba(17,24,39,0.85);border:1px solid rgba(255,255,255,0.1);text-align:left;');
+    vbox.id = 'hma-label-verify';
+    vbox.appendChild(el('div', 'font-weight:700;font-size:14px;color:#fff;margin-bottom:4px;', '🔍 Проверка подлинности (для лейблов и заказчиков)'));
+    vbox.appendChild(el('div', 'font-size:12px;color:#9ca3af;margin-bottom:10px;', 'Вставьте SHA-256 хэш из сертификата и выберите исходный файл автора:'));
+
+    var vHash = document.createElement('input');
+    vHash.type = 'text';
+    vHash.placeholder = 'Вставьте 64-значный SHA-256 хэш...';
+    vHash.style.cssText = 'width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:#0b0e14;color:#fbbf24;font-family:monospace;font-size:11.5px;margin-bottom:8px;';
+
+    var vFile = document.createElement('input');
+    vFile.type = 'file';
+    vFile.style.display = 'none';
+
+    var vBtn = el('button', 'width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(59,130,246,0.5);background:rgba(59,130,246,0.18);color:#93c5fd;font-weight:700;font-size:12.5px;cursor:pointer;', 'Выбрать файл автора для сверки хэша');
+    vBtn.type = 'button';
+
+    var vRes = el('div', 'margin-top:8px;font-size:12px;font-weight:700;');
+
+    vbox.appendChild(vHash);
+    vbox.appendChild(vFile);
+    vbox.appendChild(vBtn);
+    vbox.appendChild(vRes);
+
+    if (card2 && card2.parentNode) {
