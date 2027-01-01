@@ -252,6 +252,47 @@
       });
     }
   }
+  if (pBtn) {
+    pBtn.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var ins = Array.from(document.querySelectorAll('input[type="text"], input:not([type])')).map(function (i) { return (i.value || '').trim(); }).filter(Boolean);
+      var workTitle = ins[0] || curName || 'Без названия';
+      var fullName = ins[1] || 'Правообладатель';
+      var certId = 'HMA-' + (curHex || '00000000').slice(0, 8).toUpperCase();
+      var utcDate = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      var sel = document.querySelector('select');
+      var cat = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Подтверждённое авторство';
+      var w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ' + certId + '</title>' +
+        '<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Georgia,serif;background:#e5e7eb;padding:16px;color:#111827;margin:0}' +
+        '.sheet{width:100%;max-width:794px;min-height:1050px;margin:0 auto;background:#fffdf9;border:8px double #b45309;padding:36px 42px;display:flex;flex-direction:column;justify-content:space-between}' +
+        '.hdr{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #d97706;padding-bottom:16px;margin-bottom:22px}' +
+        '.brand{display:flex;align-items:center;gap:14px}.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #d97706}' +
+        '.bname{font-family:sans-serif;font-weight:900;font-size:18px;letter-spacing:1px;color:#0b0e14}.bname span{color:#d97706}' +
+        '.bsub{font-family:sans-serif;font-size:9.5px;color:#6b7280;text-transform:uppercase;margin-top:3px}' +
+        '.reg{text-align:right;font-family:sans-serif}.reg-num{font-size:14px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;padding:5px 10px;border-radius:6px}' +
+        '.reg-dt{font-size:11px;color:#4b5563;margin-top:5px}h1{text-align:center;color:#78350f;font-size:21px;letter-spacing:1.3px;margin:0 0 6px;text-transform:uppercase}' +
+        '.subtitle{text-align:center;font-family:sans-serif;font-size:10.5px;color:#92400e;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px}' +
+        '.grid{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:18px 22px;margin-bottom:20px}.row{margin:10px 0;font-size:14.5px;line-height:1.5}.row b{color:#78350f}' +
+        '.hash-box{background:#0b0e14;color:#fbbf24;padding:14px 16px;border-radius:8px;border:1px solid #d97706;margin-bottom:20px}' +
+        '.hash-lbl{font-family:sans-serif;font-size:9.5px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}.hash-val{font-family:monospace;font-size:12.5px;word-break:break-all}' +
+        '.ftr{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #e5e7eb;padding-top:18px;margin-top:auto}.law{font-size:11px;color:#374151;line-height:1.5;flex:1}' +
+        '.seal{width:98px;height:98px;border-radius:50%;border:3px double #b45309;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:8.5px;font-weight:800;color:#92400e;transform:rotate(-8deg);flex-shrink:0;background:rgba(254,243,199,.45)}' +
+        '.vbadge{border:1.5px solid #d97706;background:#fffbeb;padding:10px;border-radius:6px;text-align:center;font-family:monospace;font-size:10px;color:#78350f;flex-shrink:0;width:115px}' +
+        '@media print{body{background:#fff;padding:0}.sheet{width:100%;max-width:100%;min-height:273mm}}</style></head><body><div class="sheet"><div>' +
+        '<div class="hdr"><div class="brand"><img src="https://github.io" class="logo"><div><div class="bname">HUMAN-MADE <span>AUDIO</span></div><div class="bsub">Криптографический реестр фиксации авторского приоритета</div></div></div>' +
+        '<div class="reg"><div class="reg-num">№ ' + certId + '</div><div class="reg-dt">' + utcDate + '</div></div></div>' +
+        '<h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1><div class="subtitle">Удостоверение времени создания и человеческого авторства (Zero-Knowledge)</div>' +
+        '<div class="grid"><div class="row"><b>Правообладатель (Заявитель):</b> ' + fullName + '</div><div class="row"><b>Наименование произведения:</b> ' + workTitle + '</div>' +
+        '<div class="row"><b>Категория верификации:</b> ' + cat + '</div><div class="row"><b>Зафиксированный объект (контрольный файл):</b> ' + curName + '</div>' +
+        '<div class="row"><b>Протокол фиксации времени:</b> Блокчейн Bitcoin (OpenTimestamps · Без хранения файла)</div></div>' +
+        '<div class="hash-box"><div class="hash-lbl">Криптографический цифровой отпечаток объекта (SHA-256)</div><div class="hash-val">' + curHex + '</div></div></div>' +
+        '<div class="ftr"><div class="law"><b>Правовое основание:</b> Настоящий сертификат удостоверяет существование указанного цифрового объекта в неизменном виде на дату и время фиксации хэш-образа SHA-256 в распределённом реестре Bitcoin (без передачи и хранения файла на сервере). Ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ.</div>' +
+        '<div class="seal">VERIFIED<br>HUMAN-MADE<br>★ BITCOIN ★<br>TIMESTAMP</div><div class="vbadge"><b>OTS PROOF</b><br>ID: ' + certId + '<br>SHA-256<br>VERIFIED</div></div></div></body></html>');
+      w.document.close();
+    }, true);
+  }
 
   var ft = document.querySelector('footer');
   if (ft) {
@@ -266,5 +307,6 @@ document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
   if (sec && /не можем украсть/i.test(sec.innerText || '')) im.style.display = 'block';
   else im.style.display = 'none';
 });
+  var clk = document.getElementById('hma-cloak'); if (clk) clk.remove();
 
 })();
