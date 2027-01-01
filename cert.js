@@ -17,31 +17,48 @@
     if (btn && btn !== left) { btn.style.cssText = 'background:#f59e0b;color:#0b0e14;font-weight:700;font-size:12px;padding:8px 11px;border-radius:8px;border:none;white-space:nowrap;flex-shrink:0;text-decoration:none;'; btn.textContent = 'Зафиксировать'; }
   }
 
-  document.querySelectorAll('img').forEach(function (im) {
-    var s = (im.src || '').toLowerCase(), a = (im.alt || '').toLowerCase();
-    var box = im.closest('div'), t = box ? box.innerText : '';
-    var keep = /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(t);
-    if (!keep && (s.indexOf('midnight') > -1 || s.indexOf('mockup') > -1 || s.indexOf('preview') > -1 || s.indexOf('demo') > -1 || s.indexOf('cert') > -1 || a.indexOf('midnight') > -1 || a.indexOf('verified') > -1)) {
-      im.style.display = 'none';
-      if (box && !box.querySelector('input,button') && box.innerText.trim().length < 60) box.style.display = 'none';
-    }
-  });
-
+  // 1. Возвращаем все 4 обложки карточек примеров (включая Beatsmith Pro — Midnight) и убираем наклейки-печати
   document.querySelectorAll('div').forEach(function (c) {
     var t = c.innerText || '';
-    if (c.children.length >= 2 && /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(t) && t.length < 260) {
+    if (c.children.length >= 2 && /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(t) && t.length < 280) {
       var imgs = c.querySelectorAll('img');
-      if (imgs[0]) imgs[0].style.display = 'block';
+      if (imgs[0]) {
+        imgs[0].style.display = 'block';
+        if (imgs[0].parentElement) imgs[0].parentElement.style.display = 'block';
+      }
       for (var i = 1; i < imgs.length; i++) imgs[i].style.display = 'none';
     }
   });
 
+  // 2. Убираем только две синие иллюстрации-заглушки (не трогая карточки примеров и схему Zero-Knowledge)
+  document.querySelectorAll('img').forEach(function (im) {
+    var box = im.closest('div');
+    var p = box ? box.parentElement : null;
+    var fullTxt = (p ? p.innerText : '') + ' ' + (box ? box.innerText : '');
+    var isExample = /Neon Horizon|Silence|Beatsmith Pro|North Wind/i.test(fullTxt);
+    var isZkDiagram = /не можем украсть ваш трек|Zero-Knowledge/i.test(fullTxt);
+    if (!isExample && !isZkDiagram) {
+      var s = (im.getAttribute('src') || '').toLowerCase();
+      var a = (im.getAttribute('alt') || '').toLowerCase();
+      if (s.indexOf('midnight') > -1 || s.indexOf('mockup') > -1 || s.indexOf('preview') > -1 || s.indexOf('demo') > -1 || s.indexOf('upload') > -1 || s.indexOf('card') > -1 || a.indexOf('midnight') > -1 || a.indexOf('verified') > -1 || a.indexOf('загруз') > -1) {
+        im.style.display = 'none';
+        if (box && !box.querySelector('input,button') && box.innerText.trim().length < 40) box.style.display = 'none';
+      }
+    }
+  });
+
+  // 3. Памятка перед фиксацией (с объяснением про 1-2 часа подтверждения блока в сети Bitcoin)
   var inp = document.querySelector('input[type="file"]');
   if (inp && !document.getElementById('hma-memo')) {
     var m = document.createElement('div');
     m.id = 'hma-memo';
-    m.style.cssText = 'margin:12px 0;padding:12px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);color:#e5e7eb;font-size:12.5px;line-height:1.5;text-align:left;';
-    m.innerHTML = '<b style="color:#fbbf24;">📌 Памятка перед фиксацией в блокчейне:</b><br>• <b>0 байт на сервер:</b> хэш SHA-256 считается локально в вашем браузере.<br>• <b>Принимаются:</b> фото рукописей (JPG/PNG), студийные WAV/FLAC/MIDI и ZIP с проектами DAW (.flp, .als, .rpp).<br>• <b>Сохраните оба файла:</b> держите квитанцию <code>.ots</code> вместе с исходным файлом без изменений.';
+    m.style.cssText = 'margin:12px 0;padding:13px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);color:#e5e7eb;font-size:12.5px;line-height:1.55;text-align:left;';
+    m.innerHTML =
+      '<b style="color:#fbbf24;">📌 Памятка перед фиксацией в блокчейне Bitcoin:</b><br>' +
+      '• <b>0 байт на сервер:</b> хэш SHA-256 считается локально в вашем браузере.<br>' +
+      '• <b>Принимаются:</b> фото рукописей (JPG/PNG), студийные WAV/FLAC/MIDI и ZIP с проектами DAW (.flp, .als, .rpp).<br>' +
+      '• <b>Время записи в блокчейн (1–2 часа):</b> квитанция <code>.ots</code> выдаётся мгновенно, но само включение в блок Bitcoin занимает <b>от 1 до 2 часов</b>. Если сразу проверить файл на <code>opentimestamps.org</code>, он покажет статус ожидания (<i>Pending</i>) — это нормально, просто проверьте его повторно через пару часов.<br>' +
+      '• <b>Сохраните оба файла:</b> держите квитанцию <code>.ots</code> вместе с исходным файлом без изменений.';
     var dz = inp.closest('div');
     if (dz && dz.parentNode) dz.parentNode.insertBefore(m, dz);
   }
@@ -82,7 +99,7 @@
           var res = await fetch(GW, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
           var blob = new Blob([await res.arrayBuffer()], { type: 'application/octet-stream' });
           var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = work.name + '.ots'; a.click();
-          alert('✅ Готово! Квитанция ' + work.name + '.ots скачана. SHA-256: ' + work.hex);
+          alert('✅ Готово! Квитанция ' + work.name + '.ots скачана. Включение в блок Bitcoin займёт 1–2 часа. SHA-256: ' + work.hex);
         } catch (err) { alert('Ошибка шлюза. Отправьте файл в бот ' + BOT); }
         b.disabled = false;
       }, true);
