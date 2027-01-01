@@ -16,16 +16,6 @@ https.get(LOGO, (r) => {
   });
 }).on('error', () => {});
 
-let logoDataUri = LOGO;
-https.get(LOGO, (r) => {
-  const c = new Array();
-  r.on('data', (d) => c.push(d));
-  r.on('end', () => {
-    const b = Buffer.concat(c);
-    if (b.length > 1000) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
-  });
-}).on('error', () => {});
-
 function buildCertHtml(d) {
   const hasLyrics = d.lyricsAuthor && d.lyricsAuthor !== '-' && d.lyricsAuthor !== '—';
   const hasMusic = d.musicAuthor && d.musicAuthor !== '-' && d.musicAuthor !== '—';
