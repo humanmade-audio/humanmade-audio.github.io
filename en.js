@@ -103,7 +103,11 @@
     [/^© 2026 Human-Made Audio/, '© 2027 Human-Made Audio · Cryptographic Copyright Registry · Bot: @humanmade_supportbot']
   );
 
-  function translate() {
+  function translate() {     document.querySelectorAll('input[placeholder]').forEach(function (inp) {
+      if (/E-mail или @Telegram/.test(inp.placeholder)) inp.placeholder = 'Your E-mail or @Telegram for receipt';
+      if (/64-значный SHA-256/.test(inp.placeholder)) inp.placeholder = 'Paste 64-character SHA-256 hash...';
+    });
+
     document.querySelectorAll('a[href="en.html"]').forEach(function (a) { a.href = 'index.html'; a.textContent = '🌐 RU'; });
     document.querySelectorAll('h1,h2,h3,p,div,span,button,a,option,summary').forEach(function (el) {
       if (el.children.length > 0) return;
