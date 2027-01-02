@@ -6,16 +6,26 @@ const PORT = process.env.PORT || 80;
 const TOKEN = process.env.BOT_TOKEN;
 const SITE = 'https://' + 'humanmade-audio.github.io/';
 const LOGO = SITE + 'logo-gold.jpg?v=2';
-const RAW_LOGO = 'https://raw.github' + 'https://usercontent.com';
 let logoDataUri = LOGO;
-https.get(RAW_LOGO, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (r) => {
-  const c = new Array();
-  r.on('data', (d) => c.push(d));
-  r.on('end', () => {
-    const b = Buffer.concat(c);
-    if (b.length > 1000) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
-  });
-}).on('error', () => {});
+(async () => {
+  try {
+    const me = await tg('getMe', {});
+    if (!me.ok) return;
+    const ph = await tg('getUserProfilePhotos', { user_id: me.result.id, limit: 1 });
+    const fid = ph.ok && ph.result.photos[0] && ph.result.photos[0].slice(-1)[0].file_id;
+    if (!fid) return;
+    const f = await tg('getFile', { file_id: fid });
+    if (!f.ok) return;
+    https.get({ hostname: 'api.telegram.org', path: '/file/bot' + TOKEN + '/' + f.result.file_path }, (r) => {
+      const c = new Array();
+      r.on('data', (d) => c.push(d));
+      r.on('end', () => {
+        const b = Buffer.concat(c);
+        if (b.length > 500) logoDataUri = 'data:image/jpeg;base64,' + b.toString('base64');
+      });
+    });
+  } catch (e) {}
+})();
 
 
 
