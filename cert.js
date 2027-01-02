@@ -169,6 +169,25 @@
           os.textContent = '⚠️ Прикрепите фото рукописи выше для разблокировки.';
           return;
         }
+              if (ext === 'zip') {
+        var names = [], dv = new DataView(u.buffer);
+        for (var i = 0; i < u.length - 46; i++) {
+          if (u[i] === 0x50 && u[i + 1] === 0x4b && u[i + 2] === 0x01 && u[i + 3] === 0x02) {
+            var nLen = dv.getUint16(i + 28, true), eLen = dv.getUint16(i + 30, true), cLen = dv.getUint16(i + 32, true);
+            var fn = new TextDecoder('utf-8').decode(u.slice(i + 46, i + 46 + nLen)).toLowerCase();
+            if (fn && fn.slice(-1) !== '/') names.push(fn);
+            i += 45 + nLen + eLen + cLen;
+          }
+        }
+        var hasDaw = names.some(function (n) { return /\.(flp|als|logicx|rpp|cpr|ptx|mid|midi|txt|pdf|jpg|jpeg|png)$/.test(n); });
+        var stems = names.filter(function (n) { return /\.(wav|flac|aif|aiff)$/.test(n); });
+        if (names.length < 2 || (!hasDaw && stems.length < 3)) {
+          ob.style.display = 'block'; os.style.color = '#ef4444';
+          os.textContent = '⛔️ Внутри .zip не найдены исходники DAW или мультитрек (от 3 дорожек .wav/.flac). Архив с одним аудиофайлом не принимается.';
+          return;
+        }
+      }
+
         if (isImg || isStd) okFile = true;
         else alert('⛔️ Файл отклонён! Нужен JPG/PNG рукописи, WAV/FLAC/MIDI, ZIP DAW или TXT с фото.');
       };
