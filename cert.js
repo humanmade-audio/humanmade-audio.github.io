@@ -293,9 +293,13 @@
     }, true);
   }
     
-      document.querySelectorAll('img').forEach(function (im) {
-    if (/midnight|base|synth|badge/i.test((im.src || '') + (im.alt || ''))) im.style.display = 'none';
-  });
+        var verifyHdr = Array.from(document.querySelectorAll('h1,h2,h3,div')).find(function (el) { return /Проверка подлинности \(для лейблов/i.test(el.textContent || ''); });
+  var verifySec = verifyHdr ? verifyHdr.closest('section, div[class]') : null;
+  if (verifySec && verifySec.parentElement) {
+    Array.from(verifySec.parentElement.querySelectorAll('img')).forEach(function (im) {
+      if (!im.closest('header') && !im.classList.contains('hma-demo-logo')) im.style.display = 'none';
+    });
+  }
 
   var regEl = Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length === 0 && d.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY'; });
   var demoCard = regEl ? regEl.parentElement : null;
@@ -303,8 +307,11 @@
     demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '22px 20px';
     demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15.5px'; h.style.lineHeight = '1.2'; });
     var verEl = Array.from(demoCard.querySelectorAll('*')).find(function (el) { return el.children.length === 0 && /Юридическая верификация/i.test(el.textContent || ''); });
-    var ftrRow = verEl ? verEl.parentElement.parentElement : null;
-    if (ftrRow && ftrRow.lastElementChild) ftrRow.lastElementChild.outerHTML = SEAL_HMA;
+    if (verEl) {
+      var row = verEl.parentElement;
+      while (row && row !== demoCard && row.children.length < 2) row = row.parentElement;
+      if (row && row !== demoCard && row.lastElementChild) row.lastElementChild.outerHTML = SEAL_HMA;
+    }
     if (!demoCard.querySelector('.hma-demo-logo')) {
       var im = document.createElement('img');
       im.src = 'logo.jpg?v=1'; im.className = 'hma-demo-logo';
@@ -312,6 +319,8 @@
       demoCard.insertBefore(im, demoCard.firstChild);
     }
   }
+
+
 
 
   document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
