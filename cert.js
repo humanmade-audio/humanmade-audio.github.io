@@ -300,7 +300,7 @@
   document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
-      el.style.fontSize = '15.5px';
+      el.style.fontSize = '22px';
       el.style.lineHeight = '1.2';
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
