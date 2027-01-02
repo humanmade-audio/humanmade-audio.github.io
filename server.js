@@ -274,6 +274,27 @@ async function onMsg(m) {
   const isImg = h4.startsWith('ffd8ff') || h4 === '89504e47' || (riff === 'RIFF' && t4 === 'WEBP');
   const isStd = (riff === 'RIFF' && t4 === 'WAVE') || h4 === '664c6143' || h4 === '4d546864' || h4 === '504b0304';
   if (!isImg && !isStd) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '⛔️ <b>В депонировании отказано:</b> формат файла не подтверждает человеческое происхождение. Направьте оригинал фото рукописи (JPG/PNG), студийный WAV/FLAC/MIDI либо архив проекта DAW.' });
+  if (ext === 'zip') {
+    const names = [];
+    for (let i = 0; i < buf.length - 46; i++) {
+      if (buf[i] === 0x50 && buf[i + 1] === 0x4b && buf[i + 2] === 0x01 && buf[i + 3] === 0x02) {
+        const nLen = buf.readUInt16LE(i + 28);
+        const eLen = buf.readUInt16LE(i + 30);
+        const cLen = buf.readUInt16LE(i + 32);
+        const fn = buf.slice(i + 46, i + 46 + nLen).toString('utf8').toLowerCase();
+        if (fn && !fn.endsWith('/')) names.push(fn);
+        i += 45 + nLen + eLen + cLen;
+      }
+    }
+    const hasDaw = names.some((n) => /\.(flp|als|logicx|rpp|cpr|ptx|mid|midi|txt|pdf|jpg|jpeg|png)$/.test(n));
+    const stems = names.filter((n) => /\.(wav|flac|aif|aiff)$/.test(n));
+    if (names.length < 2 || (!hasDaw && stems.length < 3)) {
+      return tg('sendMessage', {
+        chat_id: id, parse_mode: 'HTML',
+        text: '⛔️ <b>Архив не прошёл проверку структуры.</b>\n\nВнутри <code>.zip</code> не обнаружены исходники DAW (<code>.flp, .als, .logicx, .rpp, .mid</code>) или мультитрек (от 3 дорожек <code>.wav/.flac</code>). Упаковка одиночного аудиофайла в архив не принимается.'
+      });
+    }
+  }
 
   let label = isImg ? 'Фотофиксация рукописного оригинала' : 'Студийный мастер / проект DAW';
   if (isImg) {
