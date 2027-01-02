@@ -293,30 +293,34 @@
     }, true);
   }
     
-          document.querySelectorAll('img').forEach(function (im) {
+            document.querySelectorAll('img').forEach(function (im) {
     if (/(^|\/)4\.jpg(\?|$)/i.test(im.getAttribute('src') || '')) im.style.display = 'none';
   });
-
-  var demoCard = Array.from(document.querySelectorAll('div')).find(function (d) {
-    return /CRYPTOGRAPHIC REGISTRY/i.test(d.textContent || '') && /Neon Horizon/i.test(d.textContent || '') && d.querySelector('.rounded-full');
-  });
-  if (demoCard) {
-    demoCard.style.maxWidth = '520px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '24px 22px';
-    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '16px'; h.style.lineHeight = '1.2'; });
-    var oldSeal = demoCard.querySelector('.rounded-full');
-    if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
-    if (!demoCard.querySelector('.hma-demo-logo')) {
-      var im = document.createElement('img');
-      im.src = 'logo.jpg?v=1'; im.className = 'hma-demo-logo';
-      im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6);';
-      demoCard.insertBefore(im, demoCard.firstChild);
-    }
-  }
 
   document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
-      el.style.fontSize = '16px';
+      el.style.fontSize = '15.5px';
+      el.style.lineHeight = '1.2';
+      var card = el.parentElement;
+      while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
+      if (card && card !== document.body) {
+        card.style.maxWidth = '500px';
+        card.style.margin = '0 auto';
+        card.style.padding = '22px 20px';
+        if (!card.querySelector('.hma-demo-logo')) {
+          var im = document.createElement('img');
+          im.src = 'logo.jpg?v=1';
+          im.className = 'hma-demo-logo';
+          im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6);';
+          card.insertBefore(im, card.firstChild);
+        }
+        var svgs = card.querySelectorAll('svg');
+        if (svgs.length) {
+          var sBox = svgs[svgs.length - 1].parentElement;
+          if (sBox && sBox !== card) sBox.outerHTML = SEAL_HMA;
+        }
+      }
     }
     if (el.children.length === 0 && /Подлинность проверяется по криптографической квитанции/i.test(el.textContent)) {
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
@@ -328,9 +332,11 @@
     ft.textContent = '';
     ft.appendChild(document.createTextNode('© 2026 Human-Made Audio · Криптографический реестр авторского права · Бот: '));
     var ba = el('a', 'color:#f59e0b;font-weight:700;text-decoration:none;', '@humanmade_supportbot');
-    ba.href = 'https://' + 't.me/humanmade_supportbot'; ba.target = '_blank';
+    ba.href = 'https://' + 't.me/humanmade_supportbot';
+    ba.target = '_blank';
     ft.appendChild(ba);
   }
 
-  var clk = document.getElementById('hma-cloak'); if (clk) clk.remove();
+  var clk = document.getElementById('hma-cloak');
+  if (clk) clk.remove();
 })();
