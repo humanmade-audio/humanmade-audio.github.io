@@ -341,6 +341,9 @@
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
   });
+  document.querySelectorAll('img').forEach(function (im) {
+    if (/(^|\/)1\.jpg(\?|$)/i.test(im.getAttribute('src') || '') && im.parentElement && im.parentElement.className.indexOf('rounded-full') !== -1) im.parentElement.style.display = 'none';
+  });
 
   var ft = document.querySelector('footer');
   if (ft) {
