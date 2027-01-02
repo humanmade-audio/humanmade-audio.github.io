@@ -311,23 +311,38 @@
       w.document.close();
     }, true);
   }
-            document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
+          document.querySelectorAll('img').forEach(function (im) {
+    var src = im.getAttribute('src') || '';
+    if (/(^|\/)1\.jpg(\?|$)/i.test(src) && im.closest('[class*="absolute"], [class*="rounded-full"]')) {
+      (im.closest('[class*="absolute"]') || im).style.display = 'none';
+    }
+    if (/(^|\/)[567]\.jpg(\?|$)/i.test(src) && im.parentElement) {
+      Array.from(im.parentElement.children).forEach(function (ch) {
+        if (ch !== im && !/DAW|Музыка|Битмейкер|Автор стихов/i.test(ch.textContent || '')) ch.style.display = 'none';
+      });
+    }
+  });
+
+  document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
-      el.style.fontSize = '22px';
-      el.style.lineHeight = '1.2';
+      el.style.fontSize = window.innerWidth <= 820 ? '20px' : '17px';
+      el.style.lineHeight = '1.25';
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
       if (card && card !== document.body) {
-        if (card.parentElement) card.parentElement.style.overflow = 'visible';
         var isMob = window.innerWidth <= 820;
-        var sc = isMob ? Math.min(1, (window.innerWidth - 28) / 760) : 0.62;
-        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1050px!important;padding:38px 44px!important;margin:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;' + (isMob ? 'zoom:' + sc.toFixed(3) + ';margin:0 auto!important;' : 'transform:scale(' + sc + ');transform-origin:top left;margin-bottom:-390px!important;');
+        if (isMob) {
+          var sc = Math.min(1, (window.innerWidth - 28) / 760);
+          card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1050px!important;padding:38px 44px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;zoom:' + sc.toFixed(3) + ';';
+        } else {
+          card.style.cssText += ';width:100%!important;max-width:540px!important;min-height:740px!important;padding:26px 30px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;box-sizing:border-box!important;';
+        }
         if (!card.querySelector('.hma-demo-logo')) {
           var im = document.createElement('img');
           im.src = 'logo.jpg?v=1';
           im.className = 'hma-demo-logo';
-          im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6);';
+          im.style.cssText = 'width:56px;height:56px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6);';
           card.insertBefore(im, card.firstChild);
         }
         var svgs = card.querySelectorAll('svg');
@@ -340,9 +355,6 @@
     if (el.children.length === 0 && /Подлинность проверяется по криптографической квитанции/i.test(el.textContent)) {
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
-  });
-  document.querySelectorAll('img').forEach(function (im) {
-    if (/(^|\/)1\.jpg(\?|$)/i.test(im.getAttribute('src') || '') && im.parentElement && im.parentElement.className.indexOf('rounded-full') !== -1) im.parentElement.style.display = 'none';
   });
 
   var ft = document.querySelector('footer');
@@ -358,5 +370,5 @@
   var clk = document.getElementById('hma-cloak');
   if (clk) clk.remove();
 })();
-
+    
 
