@@ -76,6 +76,33 @@
     [/^▶ 8\. Сколько стоит регистрация/, '▶ 8. How much does registration cost and how do plans work?'],
     [/^▶ 9\. Загружается ли мой трек/, '▶ 9. Are my audio or DAW files uploaded to your servers?']
   ];
+    rx.push(
+    [/1\s*490\s*₽/, '$19'],
+    [/^1\.\s*Автор песни/, '1. Songwriter (Music + Lyrics · Full .zip Package)'],
+    [/^2\.\s*Автор музыки/, '2. Composer / Producer: DAW Project + Stem Archive (.zip)'],
+    [/^3\.\s*Автор стихов/, '3. Lyricist / Poet: Lyrics + Handwritten Photo / Demo (.zip)'],
+    [/^4\.\s*Битмейкер/, '4. Beatmaker: Beat + DAW Project / MIDI (.zip)'],
+    [/^5\.\s*Аранжировщик/, '5. Arranger / Sound Designer: Project + Presets / Samples (.zip)'],
+    [/^6\.\s*Инди-лейбл/, '6. Indie Label / Distributor: Catalog + Multitracks + Contract (.zip)'],
+    [/^🎵 Соберите в \.zip/, '🎵 Pack your DAW project (.flp, .als, .logicx), master audio, lyrics (.txt/.pdf), and handwritten draft photo into a single .zip archive.'],
+    [/^📌 Памятка: 0 байт/, '📌 Note: 0 bytes uploaded to server (SHA-256 computed locally). Accepts handwritten photos (JPG/PNG), WAV/FLAC/MIDI, and DAW ZIP archives.'],
+    [/^Поддерживаются: \.zip/, 'Supports: .zip, .flp, .als, .logicx, .rpp, .cpr, .mid, .txt, .pdf'],
+    [/^Закрепите отпечаток в блокчейне/, 'Lock your SHA-256 fingerprint into Bitcoin Mainnet to download your cryptographic .ots receipt and printable A4 PDF.'],
+    [/^Юридически подтверждаю/, 'I legally confirm this work was created by a human without generative AI (Suno, Udio, etc.) under Berne Convention Art. 5(2).'],
+    [/^⏳ Запись хэша в блок Bitcoin/, '⏳ Anchoring hash into a Bitcoin block takes 1–2 hours. If checked immediately on OpenTimestamps.org, status will show Pending — check back in 1–2 hours.'],
+    [/^Вставьте SHA-256 хэш из сертификата/, 'Paste the SHA-256 hash from the certificate and select the author’s source file:'],
+    [/^1\.\s*Как указывать авторов/, '1. How do I credit co-authors if different people wrote the music and lyrics?'],
+    [/^2\.\s*Имеет ли такой сертификат/, '2. Is an OpenTimestamps (.ots) receipt legally valid in copyright disputes?'],
+    [/^3\.\s*Что делать, если кто-то украдёт/, '3. What if someone steals my track and releases it before me?'],
+    [/^4\.\s*Что если я использую сэмплы/, '4. What if I use Splice samples or VST plugins?'],
+    [/^5\.\s*Нужен ли мне криптокошелёк/, '5. Do I need a crypto wallet or cryptocurrency?'],
+    [/^6\.\s*Какие форматы и размеры/, '6. What file formats and sizes are supported?'],
+    [/^7\.\s*Какой срок действия/, '7. How long does the certificate remain valid? Are there renewal fees?'],
+    [/^8\.\s*Сколько стоит регистрация/, '8. How much does registration cost and how do plans work?'],
+    [/^9\.\s*Загружается ли мой трек/, '9. Are my audio or DAW files uploaded to your servers?'],
+    [/^© 2026 Human-Made Audio/, '© 2027 Human-Made Audio · Cryptographic Copyright Registry · Bot: @humanmade_supportbot']
+  );
+
   function translate() {
     document.querySelectorAll('a[href="en.html"]').forEach(function (a) { a.href = 'index.html'; a.textContent = '🌐 RU'; });
     document.querySelectorAll('h1,h2,h3,p,div,span,button,a,option,summary').forEach(function (el) {
