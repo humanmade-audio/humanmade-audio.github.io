@@ -292,46 +292,46 @@
       w.document.close();
     }, true);
   }
-    var regEl = Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length === 0 && d.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY'; });
+    
+    document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
+    if (!im.closest('header') && !im.classList.contains('hma-demo-logo')) im.style.display = 'none';
+  });
+
+  var regEl = Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length === 0 && d.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY'; });
   var demoCard = regEl ? regEl.parentElement : null;
   if (demoCard) {
-    demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '24px 22px';
-    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '16px'; h.style.lineHeight = '1.2'; });
-    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /HUMAN-MADE/i.test(d.textContent || '') && /BLOCKCHAIN/i.test(d.textContent || '') && d.offsetWidth > 0 && d.offsetWidth < 150; });
+    demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '22px 20px';
+    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15.5px'; h.style.lineHeight = '1.2'; });
+    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /100% HUMAN-MADE/i.test(d.textContent || '') && d.querySelector('svg'); });
     if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
+    if (!demoCard.querySelector('.hma-demo-logo')) {
+      var im = document.createElement('img');
+      im.src = 'logo.jpg?v=1'; im.className = 'hma-demo-logo';
+      im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6);';
+      demoCard.insertBefore(im, demoCard.firstChild);
+    }
   }
 
-
-
-  
-
-  var ft = document.querySelector('footer');
-  if (ft) {
-    ft.textContent = '';
-    ft.appendChild(document.createTextNode('© 2026 Human-Made Audio · Криптографический реестр авторского права · Бот: '));
-    var ba = el('a', 'color:#f59e0b;font-weight:700;text-decoration:none;', BOT);
-    ba.href = 'https://t.me'; ba.target = '_blank';
-    ft.appendChild(ba);
-  }
-
-    document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
+  document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
-      el.style.fontSize = '18px';
+      el.style.fontSize = '16px';
     }
     if (el.children.length === 0 && /Подлинность проверяется по криптографической квитанции/i.test(el.textContent)) {
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
   });
-  document.querySelectorAll('div').forEach(function (el) {
-    if (el.children.length === 0 && el.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY' && !el.parentNode.querySelector('.hma-demo-logo')) {
-      var im = document.createElement('img');
-      im.src = 'logo.jpg?v=1'; im.className = 'hma-demo-logo';
-      im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;';
-      el.parentNode.insertBefore(im, el);
-    }
-  });
+
+  var ft = document.querySelector('footer');
+  if (ft) {
+    ft.textContent = '';
+    ft.appendChild(document.createTextNode('© 2026 Human-Made Audio · Криптографический реестр авторского права · Бот: '));
+    var ba = el('a', 'color:#f59e0b;font-weight:700;text-decoration:none;', '@humanmade_supportbot');
+    ba.href = 'https://' + 't.me/humanmade_supportbot'; ba.target = '_blank';
+    ft.appendChild(ba);
+  }
 
   var clk = document.getElementById('hma-cloak'); if (clk) clk.remove();
+
 
 })();
