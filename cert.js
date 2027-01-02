@@ -324,8 +324,8 @@
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
             if (card && card !== document.body) {
-        var pw = (card.parentElement ? card.parentElement.clientWidth : window.innerWidth) - 16;
-        var sc = Math.min(1, Math.max(0.35, pw / 760));
+                var sc = window.innerWidth > 820 ? 0.68 : Math.min(1, (window.innerWidth - 28) / 760);
+
         card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1060px!important;padding:38px 44px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;zoom:' + sc.toFixed(3) + ';';
 
         if (!card.querySelector('.hma-demo-logo')) {
