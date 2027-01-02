@@ -305,9 +305,9 @@
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
       if (card && card !== document.body) {
-        card.style.maxWidth = '500px';
-        card.style.margin = '0 auto';
-        card.style.padding = '22px 20px';
+                var sc = Math.min(1, (window.innerWidth - 28) / 760);
+        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1070px!important;padding:40px 46px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;zoom:' + sc.toFixed(3) + ';';
+
         if (!card.querySelector('.hma-demo-logo')) {
           var im = document.createElement('img');
           im.src = 'logo.jpg?v=1';
