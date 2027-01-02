@@ -266,6 +266,13 @@ async function onMsg(m) {
 
   let label = isImg ? 'Фотофиксация рукописного оригинала' : 'Студийный мастер / проект DAW';
   if (isImg) {
+        if (!mem.get(id)) {
+      return tg('sendMessage', {
+        chat_id: id, parse_mode: 'HTML',
+        text: '⛔️ <b>В приёме отказано: отсутствует текст произведения.</b>\n\nДля проведения оптической OCR-экспертизы рукописи <b>сначала направьте текст стихотворения</b> (сообщением или файлом <code>.txt</code>), а затем приложите фотографию рукописного оригинала.'
+      });
+    }
+
     await tg('sendMessage', { chat_id: id, text: '🔍 Проводится оптическая экспертиза (OCR) рукописного оригинала...' });
     const rec = await ocr(buf, ext);
     if (rec && words(rec).length < 3) return tg('sendMessage', { chat_id: id, parse_mode: 'HTML', text: '⛔️ <b>В депонировании отказано:</b> на изображении не распознан читаемый рукописный текст. Предоставьте чёткий снимок рукописи.' });
