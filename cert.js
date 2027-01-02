@@ -356,14 +356,14 @@
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
   });
-  var scanHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
+    var scanHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
     return /Локальный рентген исходников/i.test(h.textContent || '');
   });
   var scanSec = scanHdr ? (scanHdr.closest('section') || scanHdr.parentElement) : null;
   if (scanSec && scanSec.parentElement && !document.getElementById('hma-audience')) {
     var aud = document.createElement('section');
     aud.id = 'hma-audience';
-    aud.style.cssText = 'max-width:1120px;margin:0 auto 56px;padding:0 16px;box-sizing:border-box;';
+    aud.style.cssText = 'width:100%;max-width:960px;margin:0 auto 56px;padding:0 16px;box-sizing:border-box;overflow:hidden;';
     var mkAiText = function (cloud, local) {
       return '100% отсев треков без реальных исходников DAW и рукописей по квитанции .ots перед отгрузкой на стриминги — полная защита каталога от любых ИИ-генераторов, включая облачные (' + cloud.join(', ') + ') и локальные модели для ПК (' + local.join(', ') + ' и др.). Реестр моделей обновляется регулярно.';
     };
@@ -372,13 +372,14 @@
     var roles = [
       { ic: '🎼', t: 'Композиторы и авторы песен', d: 'Закрепите авторство на мелодию, гармонию и демо до отправки артистам, продюсерам и на питчинг в лейблы.' },
       { ic: '✍️', t: 'Поэты и авторы текстов', d: 'Зафиксируйте приоритет на стихи и тексты песен через OCR-сверку рукописи с EXIF-метаданными до публикации в сети.' },
-      { ic: '🎛', t: 'Битмейкеры и саунд-продюсеры', d: 'Защитите проекты DAW (.flp, .als, MIDI, стемы) при рассылке битов в лизинг, эксклюзив и на продакшн.' },
+      { ic: '🎛', t: 'Битмейкеры и саунд-дизайнеры', d: 'Защитите проекты DAW (.flp, .als, MIDI, стемы) при рассылке битов в лизинг, эксклюзив и на продакшн.' },
       { ic: '🎙', t: 'Вокалисты и топ-лайнеры', d: 'Подтвердите авторство вокальных линий, текстов и акапелл при дистанционной работе и коллаборациях.' },
+      { ic: '🎹', t: 'Аранжировщики и авторы семплов', d: 'Закрепите права на уникальные аранжировки, авторские семпл-паки, синтезаторные патчи и мультитреки до передачи заказчику.' },
       { ic: '🏛', t: 'Инди-лейблы и дистрибьюторы', d: mkAiText(defCloud, defLocal), isAi: true }
     ];
     var h2 = el('h2', 'font-size:28px;font-weight:800;color:#f8fafc;text-align:center;margin:0 0 10px;line-height:1.25;', 'Кому и зачем нужна фиксация приоритета');
     var sub = el('p', 'font-size:15px;color:#94a3b8;text-align:center;max-width:680px;margin:0 auto 28px;line-height:1.55;', 'Доказательство живого авторства и защита от плагиата до выхода релиза на площадки');
-    var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;', '');
+    var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;width:100%;box-sizing:border-box;', '');
     var aiDescEl = null;
     roles.forEach(function (r) {
       var c = el('div', 'background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.28);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;', '');
@@ -402,6 +403,37 @@
     }).catch(function () {});
   }
 
+  var exHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
+    return /Примеры верифицированных произведений/i.test(h.textContent || '');
+  });
+  if (exHdr) {
+    exHdr.textContent = 'Примеры верифицированных произведений всех 6 ролей';
+    var exSec = exHdr.closest('section') || exHdr.parentElement;
+    var c1 = exSec ? Array.from(exSec.querySelectorAll('div')).find(function (d) { return /KAIRO — Neon Horizon/.test(d.textContent || '') && d.querySelector('img'); }) : null;
+    var cardsGrid = c1 ? c1.parentElement : null;
+    if (cardsGrid && !cardsGrid.querySelector('.hma-extra-role')) {
+      [
+        { img: '8.jpg', pos: 'center 55%', badge: '✓ Аранжировка', title: 'M. Kovalev — Solaris Arp', sub: 'Саунд-дизайнер · Проект Cubase + пресеты', id: 'ID: 0x9b4e12f8...7c3a91' },
+        { img: '9.jpg', pos: 'center 30%', badge: '✓ Каталог лейбла', title: 'Aura Records — Velvet Echo', sub: 'Инди-лейбл · Живая сессия + .ots', id: 'ID: 0x6d8a30c1...4e5b28' }
+      ].forEach(function (item) {
+        var card = c1.cloneNode(true);
+        card.classList.add('hma-extra-role');
+        var im = card.querySelector('img');
+        if (im) { im.src = item.img; im.alt = item.title; im.style.objectPosition = item.pos; }
+        Array.from(card.querySelectorAll('*')).forEach(function (el) {
+          if (el.children.length === 0) {
+            var t = el.textContent.trim();
+            if (/DAW \+ Стемы/.test(t)) el.textContent = item.badge;
+            else if (/KAIRO — Neon Horizon/.test(t)) el.textContent = item.title;
+            else if (/Композитор · Ableton/.test(t)) el.textContent = item.sub;
+            else if (/^ID: 0x/.test(t)) el.textContent = item.id;
+          }
+        });
+        cardsGrid.appendChild(card);
+      });
+    }
+  }
+
   var ft = document.querySelector('footer');
   if (ft) {
     ft.textContent = '';
@@ -415,5 +447,5 @@
   var clk = document.getElementById('hma-cloak');
   if (clk) clk.remove();
 })();
-    
+
 
