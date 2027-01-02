@@ -1,0 +1,13 @@
+{
+  "updated": "2027-01-02",
+  "cloud": [
+    "Suno", "Udio", "Google Lyria", "Mureka", "ElevenLabs Music",
+    "MiniMax Music", "Stable Audio", "Soundraw", "AIVA", "Boomy",
+    "Riffusion", "Mubert", "Loudly", "Beatoven", "Sonauto",
+    "Kits AI", "Musicfy", "ACE Studio"
+  ],
+  "local": [
+    "ACE-Step", "YuE", "DiffRhythm", "MusicGen", "AudioCraft",
+    "Stable Audio Open", "HeartMuLa", "WavePrompt", "ComfyUI Audio"
+  ]
+}
