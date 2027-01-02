@@ -314,11 +314,7 @@
     ba.href = 'https://t.me'; ba.target = '_blank';
     ft.appendChild(ba);
   }
-document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
-  var sec = im.closest('section') || im.parentElement;
-  if (sec && /не можем украсть/i.test(sec.innerText || '')) im.style.display = 'block';
-  else im.style.display = 'none';
-});
+
     document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
