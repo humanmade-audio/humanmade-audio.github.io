@@ -312,8 +312,15 @@
     }, true);
   }
     
-            document.querySelectorAll('img').forEach(function (im) {
-    if (/(^|\/)4\.jpg(\?|$)/i.test(im.getAttribute('src') || '')) im.style.display = 'none';
+         document.querySelectorAll('img').forEach(function (im) {
+    var src = im.getAttribute('src') || '';
+    if (/(^|\/)4\.jpg(\?|$)/i.test(src)) im.style.display = 'none';
+    if (/(^|\/)[1567]\.jpg(\?|$)/i.test(src) && im.parentElement && !im.parentElement.querySelector('.hma-badge-patch')) {
+      im.parentElement.style.position = 'relative';
+      var b = el('div', 'position:absolute;right:8px;bottom:8px;background:rgba(11,17,32,0.92);border:1px solid #f59e0b;color:#fbbf24;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;letter-spacing:0.5px;box-shadow:0 2px 10px rgba(0,0,0,0.6);', '✓ VERIFIED HUMAN-MADE');
+      b.className = 'hma-badge-patch';
+      im.parentElement.appendChild(b);
+    }
   });
 
   document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
@@ -323,11 +330,10 @@
       el.style.lineHeight = '1.2';
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
-            if (card && card !== document.body) {
-                var sc = window.innerWidth > 820 ? 0.68 : Math.min(1, (window.innerWidth - 28) / 760);
-
-        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1060px!important;padding:38px 44px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;zoom:' + sc.toFixed(3) + ';';
-
+      if (card && card !== document.body) {
+        var isMob = window.innerWidth <= 820;
+        var sc = isMob ? Math.min(1, (window.innerWidth - 28) / 760) : 0.66;
+        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1050px!important;padding:38px 44px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;' + (isMob ? 'zoom:' + sc.toFixed(3) + ';' : 'transform:scale(' + sc + ');transform-origin:top left;margin-bottom:-350px!important;');
         if (!card.querySelector('.hma-demo-logo')) {
           var im = document.createElement('img');
           im.src = 'logo.jpg?v=1';
@@ -338,8 +344,7 @@
         var svgs = card.querySelectorAll('svg');
         if (svgs.length) {
           var sBox = svgs[svgs.length - 1].parentElement;
-                    if (sBox && sBox !== card) sBox.outerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #e5e7eb;"><div style="font-family:sans-serif;font-size:10px;line-height:1.4;color:#4b5563;text-align:left;"><b style="color:#1e3a8a;">Юридическая верификация:</b><br>Удостоверяет существование объекта на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции <b>.ots</b> на <b>OpenTimestamps.org</b>.</div>' + SEAL_HMA + '</div>';
-
+          if (sBox && sBox !== card) sBox.outerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #e5e7eb;"><div style="font-family:sans-serif;font-size:10px;line-height:1.4;color:#4b5563;text-align:left;"><b style="color:#1e3a8a;">Юридическая верификация:</b><br>Удостоверяет существование объекта на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции <b>.ots</b> на <b>OpenTimestamps.org</b>.</div>' + SEAL_HMA + '</div>';
         }
       }
     }
@@ -361,3 +366,4 @@
   var clk = document.getElementById('hma-cloak');
   if (clk) clk.remove();
 })();
+     
