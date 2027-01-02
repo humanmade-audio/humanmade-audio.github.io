@@ -318,7 +318,8 @@
         var svgs = card.querySelectorAll('svg');
         if (svgs.length) {
           var sBox = svgs[svgs.length - 1].parentElement;
-          if (sBox && sBox !== card) sBox.outerHTML = SEAL_HMA;
+                    if (sBox && sBox !== card) sBox.outerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #e5e7eb;"><div style="font-family:sans-serif;font-size:10px;line-height:1.4;color:#4b5563;text-align:left;"><b style="color:#1e3a8a;">Юридическая верификация:</b><br>Удостоверяет существование объекта на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции <b>.ots</b> на <b>OpenTimestamps.org</b>.</div>' + SEAL_HMA + '</div>';
+
         }
       }
     }
