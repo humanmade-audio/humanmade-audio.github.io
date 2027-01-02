@@ -403,36 +403,40 @@
     }).catch(function () {});
   }
 
-    var exHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
+      var exHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
     return /Примеры верифицированных произведений/i.test(h.textContent || '');
   });
   if (exHdr) {
     exHdr.textContent = 'Примеры верифицированных произведений всех 6 ролей';
-    var img1 = document.querySelector('img[src*="1.jpg"]');
-    var c1 = img1 ? (img1.closest('[class*="border"]') || img1.parentElement.parentElement) : null;
-    var cardsGrid = c1 ? c1.parentElement : null;
-    if (cardsGrid && !cardsGrid.querySelector('.hma-extra-role')) {
+    var i5 = document.querySelector('img[src*="5.jpg"]');
+    var cardsGrid = i5 ? i5.parentElement : null;
+    while (cardsGrid && cardsGrid !== document.body && !cardsGrid.querySelector('img[src*="6.jpg"]')) {
+      cardsGrid = cardsGrid.parentElement;
+    }
+    if (cardsGrid && cardsGrid !== document.body && !cardsGrid.querySelector('.hma-extra-role')) {
       [
-        { img: '8.jpg', pos: 'center 55%', badge: '✓ Аранжировка', title: 'M. Kovalev — Solaris Arp', sub: 'Саунд-дизайнер · Проект Cubase + пресеты', id: 'ID: 0x9b4e12f8...7c3a91' },
-        { img: '9.jpg', pos: 'center 30%', badge: '✓ Каталог лейбла', title: 'Aura Records — Velvet Echo', sub: 'Инди-лейбл · Живая сессия + .ots', id: 'ID: 0x6d8a30c1...4e5b28' }
+        { num: '8', pos: 'center 55%', badge: '✓ Аранжировка', title: 'M. Kovalev — Solaris Arp', sub: 'Саунд-дизайнер · Проект Cubase + пресеты', id: 'ID: 0x9b4e12f8...7c3a91' },
+        { num: '9', pos: 'center 30%', badge: '✓ Каталог лейбла', title: 'Aura Records — Velvet Echo', sub: 'Инди-лейбл · Живая сессия + .ots', id: 'ID: 0x6d8a30c1...4e5b28' }
       ].forEach(function (item) {
-        var card = c1.cloneNode(true);
-        card.classList.add('hma-extra-role');
-        var im = card.querySelector('img');
-        if (im) { im.src = item.img; im.alt = item.title; im.style.objectPosition = item.pos; }
-        Array.from(card.querySelectorAll('*')).forEach(function (el) {
-          if (el.children.length === 0) {
-            var t = el.textContent.trim();
-            if (/DAW \+ Стемы/.test(t)) el.textContent = item.badge;
-            else if (/KAIRO — Neon Horizon/.test(t)) el.textContent = item.title;
-            else if (/Композитор · Ableton/.test(t)) el.textContent = item.sub;
-            else if (/^ID: 0x/.test(t)) el.textContent = item.id;
-          }
-        });
+        var card = el('div', 'background:rgba(15,23,42,0.75);border:1px solid rgba(51,65,85,0.8);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;', '');
+        card.className = 'hma-extra-role';
+        var topBadge = el('div', 'align-self:flex-start;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.45);color:#34d399;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;', item.badge);
+        var im = document.createElement('img');
+        var step = 0, vars = [item.num + '.jpg', item.num + '.JPG', item.num + '.png', item.num + '.jpeg'];
+        im.onerror = function () { step++; if (step < vars.length) im.src = vars[step]; };
+        im.src = vars[0];
+        im.alt = item.title;
+        im.style.cssText = 'width:100%;height:190px;object-fit:cover;object-position:' + item.pos + ';border-radius:12px;display:block;';
+        card.appendChild(topBadge);
+        card.appendChild(im);
+        card.appendChild(el('div', 'font-size:17px;font-weight:700;color:#f8fafc;margin-top:2px;', item.title));
+        card.appendChild(el('div', 'font-size:13px;color:#94a3b8;', item.sub));
+        card.appendChild(el('div', 'font-size:12px;font-family:monospace;color:#38bdf8;margin-top:auto;', item.id));
         cardsGrid.appendChild(card);
       });
     }
   }
+
 
 
   var ft = document.querySelector('footer');
