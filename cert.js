@@ -325,6 +325,14 @@ document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
   });
+  document.querySelectorAll('div').forEach(function (el) {
+    if (el.children.length === 0 && el.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY' && !el.parentNode.querySelector('.hma-demo-logo')) {
+      var im = document.createElement('img');
+      im.src = 'logo-gold.jpg?v=2'; im.className = 'hma-demo-logo';
+      im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;';
+      el.parentNode.insertBefore(im, el);
+    }
+  });
 
   var clk = document.getElementById('hma-cloak'); if (clk) clk.remove();
 
