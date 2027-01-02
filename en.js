@@ -102,6 +102,26 @@
     [/^9\.\s*Загружается ли мой трек/, '9. Are my audio or DAW files uploaded to your servers?'],
     [/^© 2026 Human-Made Audio/, '© 2027 Human-Made Audio · Cryptographic Copyright Registry · Bot: @humanmade_supportbot']
   );
+  rx.push(
+    [/1[\s\u00A0]*490[\s\u00A0]*₽/, '$19'],
+    [/^СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА/, 'CERTIFICATE OF CRYPTOGRAPHIC PRIORITY'],
+    [/^Настоящим удостоверяется, что криптографический/, 'This certifies that the cryptographic SHA-256 fingerprint of the original human-created source materials has been anchored in the Bitcoin blockchain:'],
+    [/^Регистрационный ID:/, 'Registry ID:'],
+    [/^Статус аудита:/, 'Audit Status:'],
+    [/^Дата фиксации \(UTC\):/, 'Timestamp (UTC):'],
+    [/^Протокол реестра:/, 'Ledger Protocol:'],
+    [/^Удостоверяет существование объекта в неизменном/, 'Establishes existence and priority at the stated UTC time under Berne Convention Art. 5(2). Independently verifiable via .ots proof on OpenTimestamps.org.'],
+    [/^В поле «Автор \/ соавторы»/, 'List each role separated by commas in the Author field, e.g. "Music: J. Doe, Lyrics: A. Smith". Pack your DAW project, master audio, and split-sheet (.pdf) into a single ZIP archive to generate one unified SHA-256 fingerprint.'],
+    [/^Да\. Согласно ст\. 1259 ГК РФ/, 'Yes. Under Berne Convention Art. 5(2) (181 member countries), copyright exists automatically upon creation, and disputes depend on proving priority in time. An OpenTimestamps proof anchors your SHA-256 hash into the Bitcoin blockchain at an immutable UTC timestamp.'],
+    [/^У вас на руках остаётся исходный файл/, 'You hold the original source package, a printable A4 Certificate, and an immutable Bitcoin timestamp (.ots) predating the thief’s release — accepted by streaming distributors (DistroKid, TuneCore, Believe) and courts for takedowns.'],
+    [/^Использование лицензионных сэмплов/, 'Using licensed Splice samples or VST instruments is completely allowed. Our audit verifies that the arrangement and composition were assembled by a human in a DAW rather than generated end-to-end by AI.'],
+    [/^Нет\. Никакая криптовалюта/, 'No crypto wallet or cryptocurrency is required. Our gateway anchors your SHA-256 hash into Bitcoin automatically and issues your .ots receipt.'],
+    [/^Поддерживаются ZIP-архивы/, 'Supports ZIP archives with DAW projects (.flp, .als, .logicx, .rpp, .cpr), MIDI, WAV/FLAC stems, PDF/TXT lyrics, and EXIF manuscript photos. Files never leave your device.'],
+    [/^Сертификат и квитанция \.ots действуют бессрочно/, 'Both the A4 Certificate and .ots proof are valid forever with zero renewal fees, permanently recorded on Bitcoin Mainnet.'],
+    [/^Первые 3 фиксации в блокчейне полностью бесплатны/, 'Your first 3 Bitcoin timestamps are completely free. After that, choose $4.90 per single release or $19/mo for Studio Pro (up to 30 releases).'],
+    [/^Нет\. Ни один байт/, 'No. Zero bytes of your audio or DAW files are ever uploaded to our servers. Hashing runs 100% locally in your browser.']
+  );
+
 
   function translate() {     document.querySelectorAll('input[placeholder]').forEach(function (inp) {
       if (/E-mail или @Telegram/.test(inp.placeholder)) inp.placeholder = 'Your E-mail or @Telegram for receipt';
