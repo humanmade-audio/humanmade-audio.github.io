@@ -1,0 +1,37 @@
+name: Auto Update AI Music Models
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync AI list
+        run: |
+          node -e "
+          const fs = require('fs');
+          (async () => {
+            const cur = JSON.parse(fs.readFileSync('ai-list.json', 'utf8'));
+                        const r = await fetch('https://' + 'huggingface.co/api/models?pipeline_tag=text-to-audio&sort=downloads&direction=-1&limit=15');
+
+            if (r.ok) {
+              const list = await r.json();
+              const extra = list.map(m => (m.id || '').split('/').pop().replace(/[-_](small|medium|large|base|v\d+.*)$/i, '')).filter(n => n && n.length > 2 && n.length < 22);
+              cur.local = Array.from(new Set([...cur.local, ...extra])).slice(0, 18);
+              cur.updated = new Date().toISOString().slice(0, 10);
+              fs.writeFileSync('ai-list.json', JSON.stringify(cur, null, 2));
+            }
+          })();
+          "
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+                    git config user.email "bot@humanmade-audio.ru"
+
+          git add ai-list.json
+          git diff --staged --quiet || git commit -m "chore: auto-update ai-list.json"
+          git push
