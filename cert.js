@@ -476,6 +476,11 @@
   enBtn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#0f172a;color:#fbbf24;border:1px solid #f59e0b;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);';
   document.body.appendChild(enBtn);
 
+  if (window.HMA_LANG === 'en') {
+    var sEn = document.createElement('script');
+    sEn.src = 'en.js?v=1';
+    document.body.appendChild(sEn);
+  }
 
   
 var ft = document.querySelector('footer');
