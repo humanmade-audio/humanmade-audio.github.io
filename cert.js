@@ -316,6 +316,16 @@ document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
   if (sec && /не можем украсть/i.test(sec.innerText || '')) im.style.display = 'block';
   else im.style.display = 'none';
 });
+    document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
+    if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
+      el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
+      el.style.fontSize = '18px';
+    }
+    if (el.children.length === 0 && /Подлинность проверяется по криптографической квитанции/i.test(el.textContent)) {
+      el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
+    }
+  });
+
   var clk = document.getElementById('hma-cloak'); if (clk) clk.remove();
 
 })();
