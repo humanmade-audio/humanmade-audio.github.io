@@ -1,36 +1,92 @@
 (function () {
   if (window.HMA_LANG !== 'en') return;
-  var map = [
-    ['Криптографический реестр авторского права', 'Cryptographic Copyright Registry'],
-    ['100% Human-Made · Защита от ИИ-генераций', '100% Human-Made · Anti-AI Verification'],
-    ['Докажите, что музыку и стихи создали вы, а не нейросеть', 'Prove Your Music & Lyrics Are Human-Made, Not AI'],
-    ['Проверить исходники и создать сертификат', 'Scan Source Files & Issue Certificate'],
-    ['Образец сертификата А4', 'Sample A4 Certificate'],
-    ['Мы не можем украсть ваш трек, потому что у нас его нет', 'We Cannot Steal Your Track Because We Never Receive It'],
-    ['Примеры верифицированных произведений всех 6 ролей', 'Verified Works Across All 6 Creative & Label Roles'],
-    ['Кому и зачем нужна фиксация приоритета', 'Who Needs Priority Timestamping & Why'],
-    ['Локальный рентген исходников и генерация отпечатка', 'Local Source X-Ray & SHA-256 Fingerprint'],
-    ['Официальный сертификат А4 и фиксация в блокчейне', 'Official A4 Certificate & Bitcoin Timestamp'],
-    ['СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА', 'CERTIFICATE OF CRYPTOGRAPHIC PRIORITY'],
-    ['Прозрачные тарифы без скрытых комиссий', 'Transparent Pricing · No Hidden Fees'],
-    ['ЧАСТЫЕ ВОПРОСЫ · FAQ', 'FREQUENTLY ASKED QUESTIONS · FAQ'],
-    ['Правовая сила, соавторство и блокчейн', 'Legal Validity, Co-Authorship & Blockchain'],
-    ['0 ₽', '$0'],
-    ['290 ₽', '$4.90'],
-    ['1 490 ₽ / мес', '$19 / mo'],
-    ['Попробовать бесплатно', 'Start Free'],
-    ['Оформить релиз', 'Register Single Release'],
-    ['Подключить Студию', 'Activate Studio Pro']
+  var dict = {
+    'Криптографический реестр авторского права': 'Cryptographic Copyright Registry',
+    '100% Human-Made · Защита от ИИ-генераций': '100% Human-Made · Anti-AI Verification',
+    'Докажите, что музыку и стихи создали вы, а не нейросеть': 'Prove Your Music & Lyrics Are Human-Made, Not AI',
+    'Проверить исходники и создать сертификат': 'Scan Source Files & Issue Certificate',
+    'Образец сертификата А4': 'Sample A4 Certificate',
+    'Мы не можем украсть ваш трек, потому что у нас его нет': 'We Cannot Steal Your Track Because We Never Receive It',
+    'Примеры верифицированных произведений всех 6 ролей': 'Verified Works Across All 6 Creative & Label Roles',
+    'Кому и зачем нужна фиксация приоритета': 'Who Needs Priority Timestamping & Why',
+    'Доказательство живого авторства и защита от плагиата до выхода релиза на площадки': 'Cryptographic proof of human authorship before pitching, leasing, or releasing on streaming platforms',
+    'Композиторы и авторы песен': 'Composers & Songwriters',
+    'Поэты и авторы текстов': 'Lyricists & Poets',
+    'Битмейкеры и саунд-дизайнеры': 'Beatmakers & Producers',
+    'Вокалисты и топ-лайнеры': 'Vocalists & Top-Liners',
+    'Аранжировщики и авторы семплов': 'Arrangers & Sound Designers',
+    'Инди-лейблы и дистрибьюторы': 'Indie Labels & Distributors',
+    'Локальный рентген исходников и генерация отпечатка': 'Local Source X-Ray & SHA-256 Fingerprint',
+    'Официальный сертификат А4 и фиксация в блокчейне': 'Official A4 Certificate & Bitcoin Timestamp',
+    'Прозрачные тарифы без скрытых комиссий': 'Transparent Pricing · No Hidden Fees',
+    'Начните бесплатно и убедитесь, что ваши файлы никогда не покидают устройство.': 'Start free and verify that your source files never leave your device.',
+    'СТАРТ': 'STARTER',
+    '0 ₽': '$0',
+    'Попробовать бесплатно': 'Start Free',
+    'СИНГЛ · РАЗОВО': 'SINGLE RELEASE',
+    '290 ₽': '$4.90',
+    'Оформить релиз': 'Register Single Release',
+    'СТУДИЯ PRO': 'STUDIO PRO',
+    '1 490 ₽': '$19',
+    '/ мес': '/ mo',
+    'Подключить Студию': 'Activate Studio Pro',
+    'ЧАСТЫЕ ВОПРОСЫ · FAQ': 'FREQUENTLY ASKED QUESTIONS · FAQ',
+    'Правовая сила, соавторство и блокчейн': 'Legal Validity, Co-Authorship & Blockchain',
+    'Всё, что нужно знать авторам музыки, текстов и битмейкерам перед фиксацией трека': 'Everything songwriters, lyricists, and beatmakers need to know before timestamping a release'
+  };
+  var rx = [
+    [/^✓\s*DAW \+ Стемы/, '✓ DAW + Stems'],
+    [/^✓\s*Музыка \+ Слова/, '✓ Music + Lyrics'],
+    [/^✓\s*Битмейкер/, '✓ Beatmaker'],
+    [/^✓\s*Поэт/, '✓ Lyricist'],
+    [/^✓\s*Аранжировка/, '✓ Arrangement'],
+    [/^✓\s*Каталог лейбла/, '✓ Label Catalog'],
+    [/^Закрепите авторство на мелодию/, 'Lock in priority on melodies, chord progressions, and demos before sending to artists or A&R teams.'],
+    [/^Зафиксируйте приоритет на стихи/, 'Anchor lyrics and drafts using camera EXIF metadata and OCR manuscript matching prior to publication.'],
+    [/^Защитите проекты DAW/, 'Protect DAW projects (.flp, .als, MIDI, stems) when sending beats for lease or exclusive buyouts.'],
+    [/^Подтвердите авторство вокальных/, 'Prove authorship of vocal melodies, lyrics, and dry acapellas during remote collaborations.'],
+    [/^Закрепите права на уникальные/, 'Secure rights to custom arrangements, sample packs, synth patches, and multitracks before delivery.'],
+    [/^100% отсев треков без реальных/, '100% screening of tracks lacking real DAW sources or manuscripts via .ots receipts before distribution — full catalog protection against cloud & local AI generators.'],
+    [/^Выберите вашу роль и загрузите/, 'Select your role and drop a .zip archive with source proof. Standalone MP3s without project files are rejected.'],
+    [/^ШАГ 1 · ВЫБЕРИТЕ ВАШУ РОЛЬ/, 'STEP 1 · SELECT YOUR ROLE (STRICT SOURCE AUDIT):'],
+    [/^Перетащите \.zip архив/, 'Drop .zip archive or project file here'],
+    [/^Выбрать файл на устройстве/, 'Select File on Device'],
+    [/^После аудита исходников вы получаете/, 'Receive a printable international A4 Certificate and an independent .ots proof file anchored on Bitcoin Mainnet.'],
+    [/^Шаг 2 · Фиксация в сети Bitcoin/, 'Step 2 · Anchor on Bitcoin Blockchain'],
+    [/^Зафиксировать в блокчейне/, 'Anchor on Bitcoin Blockchain (3 Free)'],
+    [/^↗ Проверить квитанцию/, '↗ Verify .ots proof & Bitcoin block on OpenTimestamps.org'],
+    [/^🔍 Проверка подлинности/, '🔍 Authenticity Verification (For Labels & Clients)'],
+    [/^Выбрать файл автора для сверки хэша/, 'Select Author File to Verify Hash'],
+    [/^✓ 3 фиксации в блокчейне Bitcoin/, '✓ 3 Bitcoin blockchain timestamps'],
+    [/^✓ Локальный рентген исходников/, '✓ Local source X-Ray audit'],
+    [/^✓ Файл квитанции \.ots \+ PDF А4/, '✓ .ots proof file + A4 Certificate'],
+    [/^✓ 1 полная регистрация релиза/, '✓ 1 full release registration'],
+    [/^✓ Бессрочное хранение в блокчейне/, '✓ Permanent Bitcoin anchoring'],
+    [/^✓ Штамп 100% Human-Made Audio/, '✓ 100% Human-Made Audio seal'],
+    [/^✓ До 30 регистраций в месяц/, '✓ Up to 30 registrations / month'],
+    [/^✓ Пакетная проверка альбомов и битов/, '✓ Batch album & beat verification'],
+    [/^✓ Приоритетная поддержка лейблов/, '✓ Priority label & distributor support'],
+    [/^▶ 1\. Как указывать авторов/, '▶ 1. How do I credit co-authors if different people wrote the music and lyrics?'],
+    [/^▶ 2\. Имеет ли такой сертификат/, '▶ 2. Is an OpenTimestamps (.ots) receipt legally valid in copyright disputes?'],
+    [/^▶ 3\. Что делать, если кто-то украдёт/, '▶ 3. What if someone steals my track and releases it before me?'],
+    [/^▶ 4\. Что если я использую сэмплы/, '▶ 4. What if I use Splice samples or VST plugins?'],
+    [/^▶ 5\. Нужен ли мне криптокошелёк/, '▶ 5. Do I need a crypto wallet or cryptocurrency?'],
+    [/^▶ 6\. Какие форматы и размеры/, '▶ 6. What file formats and sizes are supported?'],
+    [/^▶ 7\. Какой срок действия/, '▶ 7. How long does the certificate remain valid? Are there renewal fees?'],
+    [/^▶ 8\. Сколько стоит регистрация/, '▶ 8. How much does registration cost and how do plans work?'],
+    [/^▶ 9\. Загружается ли мой трек/, '▶ 9. Are my audio or DAW files uploaded to your servers?']
   ];
-  function tr() {
+  function translate() {
     document.querySelectorAll('a[href="en.html"]').forEach(function (a) { a.href = 'index.html'; a.textContent = '🌐 RU'; });
     document.querySelectorAll('h1,h2,h3,p,div,span,button,a,option,summary').forEach(function (el) {
       if (el.children.length > 0) return;
       var t = (el.textContent || '').trim();
-      for (var i = 0; i < map.length; i++) {
-        if (t === map[i][0]) { el.textContent = map[i][1]; break; }
+      if (!t) return;
+      if (dict[t]) { el.textContent = dict[t]; return; }
+      for (var i = 0; i < rx.length; i++) {
+        if (rx[i][0].test(t)) { el.textContent = rx[i][1]; break; }
       }
     });
   }
-  setInterval(tr, 400);
+  setInterval(translate, 350);
 })();
