@@ -252,7 +252,9 @@
       });
     }
   }
-    if (pBtn) {
+      var SEAL_HMA = '<svg width="104" height="104" viewBox="0 0 130 130" style="flex-shrink:0;transform:rotate(-5deg)"><defs><path id="cp2" d="M 65,65 m -48,0 a 48,48 0 1,1 96,0 a 48,48 0 1,1 -96,0"/></defs><circle cx="65" cy="65" r="61" fill="none" stroke="#1e3a8a" stroke-width="3"/><circle cx="65" cy="65" r="56" fill="none" stroke="#1e3a8a" stroke-width="1"/><circle cx="65" cy="65" r="39" fill="none" stroke="#1e3a8a" stroke-width="1.5"/><circle cx="65" cy="65" r="36" fill="none" stroke="#1e3a8a" stroke-width="0.6" stroke-dasharray="2 2"/><text fill="#1e3a8a" font-family="sans-serif" font-size="6.1" font-weight="800" letter-spacing="1.05"><textPath href="#cp2" startOffset="1.5%">★ HUMAN-MADE AUDIO • COPYRIGHT REGISTRY </textPath></text><line x1="32" y1="53" x2="98" y2="53" stroke="#1e3a8a" stroke-width="0.8"/><text x="65" y="63" text-anchor="middle" fill="#1e3a8a" font-family="Georgia,serif" font-size="7.2" font-weight="bold">CERTIFIED</text><text x="65" y="73" text-anchor="middle" fill="#1e3a8a" font-family="sans-serif" font-size="6.2" font-weight="800">BITCOIN PROOF</text><line x1="32" y1="78" x2="98" y2="78" stroke="#1e3a8a" stroke-width="0.8"/><text x="65" y="87" text-anchor="middle" fill="#1e3a8a" font-family="monospace" font-size="5.3" font-weight="700">BERNE CONV. ART.5</text></svg>';
+
+  if (pBtn) {
     pBtn.addEventListener('click', function (e) {
       e.preventDefault(); e.stopImmediatePropagation();
       var ins = Array.from(document.querySelectorAll('input[type="text"], input:not([type])')).map(function (i) { return (i.value || '').trim(); }).filter(Boolean);
@@ -265,41 +267,42 @@
       var w = window.open('', '_blank');
       if (!w) return;
       w.document.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Сертификат ' + certId + '</title>' +
-        '<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Georgia,serif;background:#e5e7eb;padding:16px;color:#111827;margin:0}' +
-        '.sheet{width:100%;max-width:794px;min-height:1050px;margin:0 auto;background:#ffffff;border:1px solid #d1d5db;padding:42px 48px;display:flex;flex-direction:column;justify-content:space-between}' +
-        '.top{text-align:center;margin-bottom:22px}.logo{width:68px;height:68px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706}' +
-        '.reg-hdr{font-family:sans-serif;font-size:11px;font-weight:800;letter-spacing:2.2px;color:#b45309;text-transform:uppercase;margin-bottom:10px}' +
-        'h1{font-family:Georgia,serif;font-size:24px;line-height:1.25;letter-spacing:1.2px;color:#0b0e14;margin:0 0 6px;text-transform:uppercase}' +
-        '.en-sub{font-family:sans-serif;font-size:12px;color:#6b7280;margin-bottom:24px}.lead{font-style:italic;font-size:15.5px;line-height:1.6;color:#1f2937;text-align:center;max-width:580px;margin:0 auto 24px}' +
-        '.work-box{text-align:center;padding:18px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin-bottom:22px}' +
-        '.lbl{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1.8px;color:#6b7280;text-transform:uppercase;margin-bottom:5px}' +
-        '.title{font-size:23px;font-weight:700;color:#0b0e14;margin-bottom:16px}.owner{font-size:19px;font-weight:700;color:#111827}' +
-        '.meta{margin-bottom:22px;font-family:sans-serif;font-size:13.5px}.mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e5e7eb}' +
-        '.mrow span{color:#4b5563}.mrow b{color:#0b0e14}.mrow b.ok{color:#0284c7}' +
-        '.hash-box{background:#0b1120;color:#38bdf8;padding:16px 20px;border-radius:10px;margin-bottom:24px}' +
-        '.hash-lbl{font-family:sans-serif;font-size:10px;font-weight:700;letter-spacing:1.2px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px}.hash-val{font-family:monospace;font-size:13px;word-break:break-all;line-height:1.5}' +
-        '.ftr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-top:14px;border-top:1px solid #e5e7eb;margin-top:auto}' +
-        '.law{font-family:sans-serif;font-size:11px;line-height:1.55;color:#4b5563;flex:1}.law b{color:#1d4ed8}' +
-        '.seal{width:96px;height:96px;border-radius:50%;border:2.5px solid #0284c7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:7.5px;font-weight:800;color:#0284c7;flex-shrink:0;padding:4px}' +
-        '@media print{body{background:#fff;padding:0}.sheet{border:none;width:100%;max-width:100%;min-height:273mm}}</style></head><body><div class="sheet"><div>' +
-        '<div class="top"><img src="logo.jpg?v=1" class="logo">' +
-
-        '<div class="reg-hdr">HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY</div><h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1>' +
-        '<div class="en-sub">Certificate of Authorship Priority &amp; Bitcoin Blockchain Timestamp</div></div>' +
+        '<style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Georgia,serif;background:#e5e7eb;padding:16px;color:#111827;margin:0}' +
+        '.sheet{width:794px;height:1122px;max-width:100%;margin:0 auto;background:#ffffff;border:1px solid #d1d5db;padding:38px 46px;display:flex;flex-direction:column;justify-content:space-between}' +
+        '.top{text-align:center}.logo{width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 8px;display:block;border:2px solid #d97706;filter:saturate(1.5) brightness(1.1);box-shadow:0 0 12px rgba(245,158,11,0.6)}' +
+        '.reg-hdr{font-family:sans-serif;font-size:10.5px;font-weight:800;letter-spacing:2px;color:#b45309;text-transform:uppercase;margin-bottom:8px}' +
+        'h1{font-family:Georgia,serif;font-size:22px;line-height:1.25;letter-spacing:1px;color:#0b0e14;margin:0 0 4px;text-transform:uppercase}' +
+        '.en-sub{font-family:sans-serif;font-size:11.5px;color:#6b7280}.lead{font-style:italic;font-size:14.5px;line-height:1.5;color:#1f2937;text-align:center;max-width:580px;margin:0 auto}' +
+        '.work-box{text-align:center;padding:14px 0;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb}' +
+        '.lbl{font-family:sans-serif;font-size:9.5px;font-weight:700;letter-spacing:1.6px;color:#6b7280;text-transform:uppercase;margin-bottom:4px}' +
+        '.title{font-size:21px;font-weight:700;color:#0b0e14;margin-bottom:12px}.owner{font-size:18px;font-weight:700;color:#111827}' +
+        '.meta{font-family:sans-serif;font-size:13px}.mrow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e5e7eb}' +
+        '.mrow span{color:#4b5563}.mrow b{color:#0b0e14}.mrow b.ok{color:#1e3a8a}' +
+        '.hash-box{background:#0b1120;color:#38bdf8;padding:14px 18px;border-radius:8px}' +
+        '.hash-lbl{font-family:sans-serif;font-size:9.5px;font-weight:700;letter-spacing:1.2px;color:#94a3b8;text-transform:uppercase;margin-bottom:5px}.hash-val{font-family:monospace;font-size:12.5px;word-break:break-all;line-height:1.45}' +
+        '.ftr{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:12px;border-top:1px solid #e5e7eb}' +
+        '.law{font-family:sans-serif;font-size:10.5px;line-height:1.5;color:#4b5563;flex:1}.law b{color:#1e3a8a}' +
+        '@media print{body{background:#fff;padding:0}.sheet{border:none;width:100%;height:277mm}}</style></head><body><div class="sheet">' +
+        '<div class="top"><img src="logo.jpg?v=1" class="logo"><div class="reg-hdr">HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY</div><h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1><div class="en-sub">Certificate of Authorship Priority &amp; Bitcoin Blockchain Timestamp</div></div>' +
         '<div class="lead">Настоящим удостоверяется, что криптографический отпечаток (SHA-256) исходных материалов указанного произведения зафиксирован в распределённом реестре блокчейна Bitcoin без передачи и хранения файла на сервере (Zero-Knowledge):</div>' +
-        '<div class="work-box"><div class="lbl">НАИМЕНОВАНИЕ ПРОИЗВЕДЕНИЯ / WORK TITLE</div><div class="title">' + workTitle + '</div>' +
-        '<div class="lbl">ПРАВООБЛАДАТЕЛЬ (ЗАЯВИТЕЛЬ) / RIGHTS HOLDER</div><div class="owner">' + fullName + '</div></div>' +
-        '<div class="meta"><div class="mrow"><span>Регистрационный ID:</span><b>' + certId + '</b></div>' +
-        '<div class="mrow"><span>Статус экспертизы:</span><b class="ok">' + cat + '</b></div>' +
-        '<div class="mrow"><span>Контрольный файл-носитель:</span><b>' + curName + '</b></div>' +
-        '<div class="mrow"><span>Дата фиксации (UTC):</span><b>' + utcDate + '</b></div>' +
-        '<div class="mrow"><span>Протокол реестра:</span><b>OpenTimestamps / Bitcoin Mainnet</b></div></div>' +
-        '<div class="hash-box"><div class="hash-lbl">КРИПТОГРАФИЧЕСКИЙ ОТПЕЧАТОК ОРИГИНАЛА (SHA-256 FINGERPRINT)</div><div class="hash-val">' + curHex + '</div></div></div>' +
-        '<div class="ftr"><div class="law"><b>Юридическая верификация и правовое основание:</b><br>Настоящий документ удостоверяет существование объекта в неизменном виде на указанное время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ). Подлинность проверяется по квитанции <b>.ots</b> на портале <b>OpenTimestamps.org</b>.</div>' +
-        '<div class="seal">100% HUMAN-MADE<svg width="30" height="34" viewBox="0 0 24 28" style="margin:3px 0"><path d="M12 1L2 5.5v7c0 6.5 4.3 12.5 10 14.5 5.7-2 10-8 10-14.5v-7L12 1z" fill="#0284c7"/><path d="M7.5 14l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>BLOCKCHAIN VERIFIED</div></div></div></body></html>');
+        '<div class="work-box"><div class="lbl">НАИМЕНОВАНИЕ ПРОИЗВЕДЕНИЯ / WORK TITLE</div><div class="title">' + workTitle + '</div><div class="lbl">ПРАВООБЛАДАТЕЛЬ (ЗАЯВИТЕЛЬ) / RIGHTS HOLDER</div><div class="owner">' + fullName + '</div></div>' +
+        '<div class="meta"><div class="mrow"><span>Регистрационный ID:</span><b>' + certId + '</b></div><div class="mrow"><span>Статус экспертизы:</span><b class="ok">' + cat + '</b></div><div class="mrow"><span>Контрольный файл-носитель:</span><b>' + curName + '</b></div><div class="mrow"><span>Дата фиксации (UTC):</span><b>' + utcDate + '</b></div><div class="mrow"><span>Протокол реестра:</span><b>OpenTimestamps / Bitcoin Mainnet</b></div></div>' +
+        '<div class="hash-box"><div class="hash-lbl">КРИПТОГРАФИЧЕСКИЙ ОТПЕЧАТОК ОРИГИНАЛА (SHA-256 FINGERPRINT)</div><div class="hash-val">' + curHex + '</div></div>' +
+        '<div class="ftr"><div class="law"><b>Юридическая верификация и правовое основание:</b><br>Настоящий документ удостоверяет существование объекта в неизменном виде на указанное время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 и 1265 ГК РФ). Подлинность проверяется по квитанции <b>.ots</b> на портале <b>OpenTimestamps.org</b>.</div>' + SEAL_HMA + '</div></div></body></html>');
       w.document.close();
     }, true);
   }
+  var demoCard = document.getElementById('cert-preview') || Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length > 3 && /Neon Horizon/i.test(d.textContent || '') && /CRYPTOGRAPHIC REGISTRY/i.test(d.textContent || ''); });
+  if (demoCard) {
+    demoCard.style.cssText += ';max-width:480px!important;margin:0 auto!important;padding:22px 20px!important;aspect-ratio:210/297;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;';
+    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15px'; h.style.lineHeight = '1.2'; h.style.margin = '4px 0'; });
+    demoCard.querySelectorAll('p,div').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent.trim().length > 40) { el.style.fontSize = '10.5px'; el.style.lineHeight = '1.35'; el.style.margin = '6px 0'; }
+    });
+    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /HUMAN-MADE/i.test(d.textContent || '') && /BLOCKCHAIN/i.test(d.textContent || '') && d.offsetWidth < 150; });
+    if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
+  }
+
 
   
 
