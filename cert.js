@@ -311,21 +311,7 @@
       w.document.close();
     }, true);
   }
-          var ART_SVGS = {
-    '1': '<svg viewBox="0 0 600 400" style="width:100%;height:100%;display:block;border-radius:inherit;"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs><rect width="600" height="400" fill="url(#g1)"/><g stroke="#f59e0b" stroke-width="2.5" fill="none" opacity="0.65"><path d="M0 200 Q150 90 300 200 T600 200"/><path d="M0 220 Q150 120 300 220 T600 220" stroke="#38bdf8" opacity="0.45"/><path d="M0 180 Q150 60 300 180 T600 180" opacity="0.35"/></g><text x="44" y="76" fill="#94a3b8" font-family="sans-serif" font-size="18" font-weight="700" letter-spacing="6">KAIRO</text><text x="44" y="322" fill="#f8fafc" font-family="sans-serif" font-size="36" font-weight="800" letter-spacing="2">NEON</text><text x="44" y="362" fill="#f59e0b" font-family="sans-serif" font-size="36" font-weight="800" letter-spacing="2">HORIZON</text></svg>',
-    '5': '<svg viewBox="0 0 600 400" style="width:100%;height:100%;display:block;border-radius:inherit;"><rect width="600" height="400" fill="#0b1120"/><g fill="#f59e0b" opacity="0.8"><rect x="120" y="160" width="8" height="80" rx="4"/><rect x="142" y="130" width="8" height="140" rx="4"/><rect x="164" y="100" width="8" height="200" rx="4"/><rect x="186" y="145" width="8" height="110" rx="4"/><rect x="208" y="115" width="8" height="170" rx="4"/><rect x="230" y="155" width="8" height="90" rx="4"/><rect x="252" y="125" width="8" height="150" rx="4"/><rect x="274" y="170" width="8" height="60" rx="4"/></g><circle cx="430" cy="200" r="68" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.55"/><circle cx="430" cy="200" r="46" fill="none" stroke="#f59e0b" stroke-width="2.5"/><text x="44" y="356" fill="#f8fafc" font-family="sans-serif" font-size="28" font-weight="800" letter-spacing="4">SILENCE</text></svg>',
-    '6': '<svg viewBox="0 0 600 400" style="width:100%;height:100%;display:block;border-radius:inherit;"><rect width="600" height="400" fill="#090d16"/><g transform="translate(170,75)"><rect x="0" y="0" width="56" height="56" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/><rect x="68" y="0" width="56" height="56" rx="8" fill="#f59e0b" opacity="0.85"/><rect x="136" y="0" width="56" height="56" rx="8" fill="#1e293b"/><rect x="204" y="0" width="56" height="56" rx="8" fill="#1e293b"/><rect x="0" y="68" width="56" height="56" rx="8" fill="#1e293b"/><rect x="68" y="68" width="56" height="56" rx="8" fill="#1e293b"/><rect x="136" y="68" width="56" height="56" rx="8" fill="#38bdf8" opacity="0.7"/><rect x="204" y="68" width="56" height="56" rx="8" fill="#1e293b"/><rect x="0" y="136" width="56" height="56" rx="8" fill="#f59e0b" opacity="0.4"/><rect x="68" y="136" width="56" height="56" rx="8" fill="#1e293b"/><rect x="136" y="136" width="56" height="56" rx="8" fill="#1e293b"/><rect x="204" y="136" width="56" height="56" rx="8" fill="#f59e0b" opacity="0.85"/></g><text x="300" y="355" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="28" font-weight="800" letter-spacing="5">MIDNIGHT</text></svg>',
-    '7': '<svg viewBox="0 0 600 400" style="width:100%;height:100%;display:block;border-radius:inherit;"><rect width="600" height="400" fill="#0d1323"/><g stroke="#334155" stroke-width="1.5"><line x1="110" y1="110" x2="490" y2="110"/><line x1="110" y1="145" x2="490" y2="145"/><line x1="110" y1="180" x2="490" y2="180"/><line x1="110" y1="215" x2="430" y2="215"/><line x1="110" y1="250" x2="390" y2="250"/></g><path d="M120 105 Q160 95 200 108 T280 104 T360 108" fill="none" stroke="#f59e0b" stroke-width="2.5"/><path d="M120 140 Q180 132 230 142 T340 138" fill="none" stroke="#f59e0b" stroke-width="2"/><text x="110" y="340" fill="#f8fafc" font-family="Georgia,serif" font-size="28" font-style="italic">The North Wind</text></svg>'
-  };
-
-  document.querySelectorAll('img').forEach(function (im) {
-    var m = (im.getAttribute('src') || '').match(/(?:^|\/)([14567])\.jpg(?:\?|$)/i);
-    if (!m) return;
-    if (m[1] === '4') { im.style.display = 'none'; return; }
-    im.outerHTML = ART_SVGS[m[1]];
-  });
-
-  document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
+            document.querySelectorAll('h1,h2,h3,div,p').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'СЕРТИФИКАТ ПОДЛИННОСТИ') {
       el.textContent = 'СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА';
       el.style.fontSize = '22px';
@@ -333,9 +319,10 @@
       var card = el.parentElement;
       while (card && card !== document.body && !/Neon Horizon/i.test(card.textContent || '')) card = card.parentElement;
       if (card && card !== document.body) {
+        if (card.parentElement) card.parentElement.style.overflow = 'visible';
         var isMob = window.innerWidth <= 820;
-        var sc = isMob ? Math.min(1, (window.innerWidth - 28) / 760) : 0.66;
-        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1050px!important;padding:38px 44px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;' + (isMob ? 'zoom:' + sc.toFixed(3) + ';' : 'transform:scale(' + sc + ');transform-origin:top left;margin-bottom:-350px!important;');
+        var sc = isMob ? Math.min(1, (window.innerWidth - 28) / 760) : 0.62;
+        card.style.cssText += ';width:760px!important;max-width:none!important;min-height:1050px!important;padding:38px 44px!important;margin:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;' + (isMob ? 'zoom:' + sc.toFixed(3) + ';margin:0 auto!important;' : 'transform:scale(' + sc + ');transform-origin:top left;margin-bottom:-390px!important;');
         if (!card.querySelector('.hma-demo-logo')) {
           var im = document.createElement('img');
           im.src = 'logo.jpg?v=1';
@@ -368,4 +355,5 @@
   var clk = document.getElementById('hma-cloak');
   if (clk) clk.remove();
 })();
+
 
