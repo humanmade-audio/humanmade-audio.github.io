@@ -416,7 +416,7 @@
     if (cardsGrid && cardsGrid !== document.body && !cardsGrid.querySelector('.hma-extra-role')) {
       [
         { num: '8', pos: 'center 55%', badge: '✓ Аранжировка', title: 'M. Kovalev — Solaris Arp', sub: 'Саунд-дизайнер · Проект Cubase + пресеты', id: 'ID: 0x9b4e12f8...7c3a91' },
-        { num: '9', pos: 'center 30%', badge: '✓ Каталог лейбла', title: 'Aura Records — Velvet Echo', sub: 'Инди-лейбл · Живая сессия + .ots', id: 'ID: 0x6d8a30c1...4e5b28' }
+        { num: '9', pos: 'center 30%', badge: '✓ Каталог лейбла', title: 'Aura Records — Velvet Echo', sub: 'Инди-лейбл · Мультитрек + договор + мастер', id: 'ID: 0x6d8a30c1...4e5b28' }
       ].forEach(function (item) {
         var card = el('div', 'background:rgba(15,23,42,0.75);border:1px solid rgba(51,65,85,0.8);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;', '');
         card.className = 'hma-extra-role';
