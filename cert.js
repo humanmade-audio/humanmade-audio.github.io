@@ -437,45 +437,39 @@
     }
   }
 
-  var roleBtn4 = Array.from(document.querySelectorAll('button,div')).find(function (b) {
-    return b.children.length <= 2 && /^4\.\s*Битмейкер:/i.test((b.textContent || '').trim());
+    document.querySelectorAll('img').forEach(function (im) {
+    if (/(^|\/)4\.jpg(\?|$)/i.test(im.getAttribute('src') || '')) im.style.display = 'none';
+  });
+
+  var roleSel = Array.from(document.querySelectorAll('select')).find(function (s) {
+    return /Автор песни/i.test(s.textContent || '');
   });
   var roleHint = Array.from(document.querySelectorAll('div,p')).find(function (p) {
-    return /Соберите в \.zip проект DAW/i.test(p.textContent || '');
+    return p.children.length === 0 && /Соберите в \.zip проект DAW/i.test(p.textContent || '');
   });
-  if (roleBtn4 && roleBtn4.parentElement && !roleBtn4.parentElement.querySelector('.hma-role-5')) {
+  if (roleSel && !roleSel.querySelector('option[value="5"]')) {
     var hintsMap = {
-      '1.': '🎵 Соберите в .zip проект DAW (.flp, .als, .logicx), мастер-трек, текст (.txt/.pdf) и фото рукописи / диктофонную напевку.',
-      '2.': '🎼 Соберите в .zip исходный проект DAW (.als, .flp, .logicx, .rpp, .cpr), MIDI-партии и минимум 3 аудиодорожки (стемы .wav/.flac).',
-      '3.': '✍️ Соберите в .zip файл текста (.txt/.pdf), оригинальное фото рукописи с камеры телефона (EXIF) и/или диктофонную напевку.',
-      '4.': '🎛 Соберите в .zip файл проекта бита (.flp, .als, .mid), дорожки ударных/мелодии (стемы .wav) и демо-сведение.',
-      '5.': '🎹 Соберите в .zip проект аранжировки (.cpr, .als, .flp), авторские пресеты синтезаторов, семпл-пак и стемы (.wav/.flac).',
-      '6.': '🏛 Соберите в .zip мультитрек живой сессии (стемы .wav/.flac), финальный мастер-файл и договор с артистами (.pdf) для защиты каталога от ИИ.'
+      '1': '🎵 Соберите в .zip проект DAW (.flp, .als, .logicx), мастер-трек, текст (.txt/.pdf) и фото рукописи / диктофонную напевку.',
+      '2': '🎼 Соберите в .zip исходный проект DAW (.als, .flp, .logicx, .rpp, .cpr), MIDI-партии и минимум 3 аудиодорожки (стемы .wav/.flac).',
+      '3': '✍️ Соберите в .zip файл текста (.txt/.pdf), оригинальное фото рукописи с камеры телефона (EXIF) и/или диктофонную напевку.',
+      '4': '🎛 Соберите в .zip файл проекта бита (.flp, .als, .mid), дорожки ударных/мелодии (стемы .wav) и демо-сведение.',
+      '5': '🎹 Соберите в .zip проект аранжировки (.cpr, .als, .flp), авторские пресеты синтезаторов, семпл-пак и стемы (.wav/.flac).',
+      '6': '🏛 Соберите в .zip мультитрек живой сессии (стемы .wav/.flac), финальный мастер-файл и договор с артистами (.pdf) для защиты каталога от ИИ.'
     };
-    var extraRoles = [
-      { cls: 'hma-role-5', txt: '5. Аранжировщик / Саунд-дизайнер: Проект + пресеты / семплы (.zip)' },
-      { cls: 'hma-role-6', txt: '6. Инди-лейбл / Дистрибьютор: Каталог + мультитреки + договор (.zip)' }
-    ];
-    extraRoles.forEach(function (er) {
-      var nb = roleBtn4.cloneNode(true);
-      nb.classList.add(er.cls);
-      var leaf = Array.from(nb.querySelectorAll('*')).find(function (x) { return x.children.length === 0 && /^4\./.test(x.textContent.trim()); });
-      if (leaf) leaf.textContent = er.txt; else nb.textContent = er.txt;
-      roleBtn4.parentElement.appendChild(nb);
+    [
+      { val: '5', txt: '5. Аранжировщик / Саунд-дизайнер: Проект + пресеты / семплы (.zip)' },
+      { val: '6', txt: '6. Инди-лейбл / Дистрибьютор: Каталог + мультитреки + договор (.zip)' }
+    ].forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.val;
+      opt.textContent = item.txt;
+      roleSel.appendChild(opt);
     });
-    Array.from(roleBtn4.parentElement.children).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var m = (btn.textContent || '').trim().match(/^([1-6]\.)/);
-        if (m && roleHint && hintsMap[m[1]]) roleHint.textContent = hintsMap[m[1]];
-      });
+    roleSel.addEventListener('change', function () {
+      var m = (roleSel.options[roleSel.selectedIndex].textContent || '').trim().match(/^([1-6])\./);
+      if (m && roleHint && hintsMap[m[1]]) roleHint.textContent = hintsMap[m[1]];
     });
   }
-
-  Array.from(document.querySelectorAll('div,p,span')).forEach(function (n) {
-    if (n.children.length === 0 && /Инди-лейбл\s*·\s*Живая сессия \+ \.ots/.test(n.textContent || '')) {
-      n.textContent = 'Инди-лейбл · Мультитрек + договор + мастер';
-    }
-  });
 
   
 
