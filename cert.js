@@ -301,9 +301,9 @@
   var demoCard = regEl ? regEl.parentElement : null;
   if (demoCard) {
     demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '22px 20px';
-    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15.5px'; h.style.lineHeight = '1.2'; });
-        var svgs = demoCard.querySelectorAll('svg');
-    var oldSeal = svgs.length ? svgs[svgs.length - 1].parentElement : null;
+        var bv = Array.from(demoCard.querySelectorAll('*')).find(function (el) { return el.children.length === 0 && /BLOCKCHAIN VERIFIED/i.test(el.textContent || ''); });
+    var oldSeal = bv ? (bv.closest('.rounded-full') || bv.parentElement.parentElement || bv.parentElement) : null;
+    if (oldSeal && oldSeal !== demoCard) oldSeal.outerHTML = SEAL_HMA;
 
     if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
     if (!demoCard.querySelector('.hma-demo-logo')) {
