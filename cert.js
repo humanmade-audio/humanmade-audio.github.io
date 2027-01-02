@@ -356,6 +356,51 @@
       el.textContent = 'Удостоверяет существование объекта в неизменном виде на время UTC (ст. 5(2) Бернской конвенции, ст. 1257, 1259 ГК РФ). Проверка по квитанции .ots на OpenTimestamps.org.';
     }
   });
+  var scanHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
+    return /Локальный рентген исходников/i.test(h.textContent || '');
+  });
+  var scanSec = scanHdr ? (scanHdr.closest('section') || scanHdr.parentElement) : null;
+  if (scanSec && scanSec.parentElement && !document.getElementById('hma-audience')) {
+    var aud = document.createElement('section');
+    aud.id = 'hma-audience';
+    aud.style.cssText = 'max-width:1120px;margin:0 auto 56px;padding:0 16px;box-sizing:border-box;';
+    var mkAiText = function (cloud, local) {
+      return '100% отсев треков без реальных исходников DAW и рукописей по квитанции .ots перед отгрузкой на стриминги — полная защита каталога от любых ИИ-генераторов, включая облачные (' + cloud.join(', ') + ') и локальные модели для ПК (' + local.join(', ') + ' и др.). Реестр моделей обновляется регулярно.';
+    };
+    var defCloud = ['Suno', 'Udio', 'Google Lyria', 'Mureka', 'ElevenLabs Music', 'MiniMax Music', 'Stable Audio', 'Soundraw', 'AIVA', 'Boomy', 'Riffusion', 'Mubert', 'Loudly', 'Beatoven', 'Sonauto', 'Kits AI', 'Musicfy', 'ACE Studio'];
+    var defLocal = ['ACE-Step', 'YuE', 'DiffRhythm', 'MusicGen', 'AudioCraft', 'Stable Audio Open', 'HeartMuLa', 'WavePrompt', 'ComfyUI Audio'];
+    var roles = [
+      { ic: '🎼', t: 'Композиторы и авторы песен', d: 'Закрепите авторство на мелодию, гармонию и демо до отправки артистам, продюсерам и на питчинг в лейблы.' },
+      { ic: '✍️', t: 'Поэты и авторы текстов', d: 'Зафиксируйте приоритет на стихи и тексты песен через OCR-сверку рукописи с EXIF-метаданными до публикации в сети.' },
+      { ic: '🎛', t: 'Битмейкеры и саунд-продюсеры', d: 'Защитите проекты DAW (.flp, .als, MIDI, стемы) при рассылке битов в лизинг, эксклюзив и на продакшн.' },
+      { ic: '🎙', t: 'Вокалисты и топ-лайнеры', d: 'Подтвердите авторство вокальных линий, текстов и акапелл при дистанционной работе и коллаборациях.' },
+      { ic: '🏛', t: 'Инди-лейблы и дистрибьюторы', d: mkAiText(defCloud, defLocal), isAi: true }
+    ];
+    var h2 = el('h2', 'font-size:28px;font-weight:800;color:#f8fafc;text-align:center;margin:0 0 10px;line-height:1.25;', 'Кому и зачем нужна фиксация приоритета');
+    var sub = el('p', 'font-size:15px;color:#94a3b8;text-align:center;max-width:680px;margin:0 auto 28px;line-height:1.55;', 'Доказательство живого авторства и защита от плагиата до выхода релиза на площадки');
+    var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;', '');
+    var aiDescEl = null;
+    roles.forEach(function (r) {
+      var c = el('div', 'background:rgba(15,23,42,0.85);border:1px solid rgba(245,158,11,0.28);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;', '');
+      var top = el('div', 'display:flex;align-items:center;gap:10px;', '');
+      top.appendChild(el('span', 'font-size:22px;line-height:1;', r.ic));
+      top.appendChild(el('div', 'font-size:16px;font-weight:700;color:#fbbf24;line-height:1.3;', r.t));
+      c.appendChild(top);
+      var desc = el('div', 'font-size:13.5px;color:#cbd5e1;line-height:1.5;', r.d);
+      if (r.isAi) aiDescEl = desc;
+      c.appendChild(desc);
+      grid.appendChild(c);
+    });
+    aud.appendChild(h2);
+    aud.appendChild(sub);
+    aud.appendChild(grid);
+    scanSec.parentElement.insertBefore(aud, scanSec);
+    fetch('ai-list.json?t=' + Date.now()).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) {
+      if (data && Array.isArray(data.cloud) && Array.isArray(data.local) && aiDescEl) {
+        aiDescEl.textContent = mkAiText(data.cloud, data.local);
+      }
+    }).catch(function () {});
+  }
 
   var ft = document.querySelector('footer');
   if (ft) {
