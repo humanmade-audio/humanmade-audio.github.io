@@ -441,13 +441,11 @@
     if (/(^|\/)4\.jpg(\?|$)/i.test(im.getAttribute('src') || '')) im.style.display = 'none';
   });
 
-  var roleSel = Array.from(document.querySelectorAll('select')).find(function (s) {
-    return /Автор песни/i.test(s.textContent || '');
+    var roleSel = document.querySelector('select');
+  var roleHint = Array.from(document.querySelectorAll('div,p')).reverse().find(function (p) {
+    return /Соберите в \.zip/i.test(p.textContent || '') && !p.querySelector('select');
   });
-  var roleHint = Array.from(document.querySelectorAll('div,p')).find(function (p) {
-    return p.children.length === 0 && /Соберите в \.zip проект DAW/i.test(p.textContent || '');
-  });
-  if (roleSel && !roleSel.querySelector('option[value="5"]')) {
+  if (roleSel && !roleSel.querySelector('option[value="hma5"]')) {
     var hintsMap = {
       '1': '🎵 Соберите в .zip проект DAW (.flp, .als, .logicx), мастер-трек, текст (.txt/.pdf) и фото рукописи / диктофонную напевку.',
       '2': '🎼 Соберите в .zip исходный проект DAW (.als, .flp, .logicx, .rpp, .cpr), MIDI-партии и минимум 3 аудиодорожки (стемы .wav/.flac).',
@@ -457,8 +455,8 @@
       '6': '🏛 Соберите в .zip мультитрек живой сессии (стемы .wav/.flac), финальный мастер-файл и договор с артистами (.pdf) для защиты каталога от ИИ.'
     };
     [
-      { val: '5', txt: '5. Аранжировщик / Саунд-дизайнер: Проект + пресеты / семплы (.zip)' },
-      { val: '6', txt: '6. Инди-лейбл / Дистрибьютор: Каталог + мультитреки + договор (.zip)' }
+      { val: 'hma5', txt: '5. Аранжировщик / Саунд-дизайнер: Проект + пресеты / семплы (.zip)' },
+      { val: 'hma6', txt: '6. Инди-лейбл / Дистрибьютор: Каталог + мультитреки + договор (.zip)' }
     ].forEach(function (item) {
       var opt = document.createElement('option');
       opt.value = item.val;
@@ -466,10 +464,12 @@
       roleSel.appendChild(opt);
     });
     roleSel.addEventListener('change', function () {
-      var m = (roleSel.options[roleSel.selectedIndex].textContent || '').trim().match(/^([1-6])\./);
+      var opt = roleSel.options[roleSel.selectedIndex];
+      var m = opt ? (opt.textContent || '').trim().match(/^([1-6])\./) : null;
       if (m && roleHint && hintsMap[m[1]]) roleHint.textContent = hintsMap[m[1]];
     });
   }
+
 
   
 
