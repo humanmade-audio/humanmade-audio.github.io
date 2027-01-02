@@ -478,7 +478,7 @@
 
   if (window.HMA_LANG === 'en') {
     var sEn = document.createElement('script');
-    sEn.src = 'en.js?v=1';
+    sEn.src = 'en.js?v=2';
     document.body.appendChild(sEn);
   }
 
