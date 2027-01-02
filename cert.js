@@ -470,51 +470,12 @@
     });
   }
 
-  (function initI18n() {
-    var dict = [
-      ['100% Human-Made · Защита от ИИ-генераций', '100% Human-Made · Anti-AI Protection'],
-      ['Докажите, что музыку и стихи создали вы, а не нейросеть', 'Prove Your Music & Lyrics Are Human-Made, Not AI'],
-      ['Проверить исходники и создать сертификат', 'Scan Source Files & Issue Certificate'],
-      ['Образец сертификата А4', 'Sample A4 Certificate'],
-      ['Мы не можем украсть ваш трек, потому что у нас его нет', 'We Cannot Steal Your Track Because We Never Receive It'],
-      ['Примеры верифицированных произведений всех 6 ролей', 'Verified Works Across All 6 Creative & Label Roles'],
-      ['Кому и зачем нужна фиксация приоритета', 'Who Needs Priority Timestamping & Why'],
-      ['Локальный рентген исходников и генерация отпечатка', 'Local Source X-Ray & SHA-256 Fingerprint'],
-      ['Официальный сертификат А4 и фиксация в блокчейне', 'Official A4 Certificate & Bitcoin Timestamp'],
-      ['СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА', 'CERTIFICATE OF CRYPTOGRAPHIC PRIORITY'],
-      ['Зафиксировать в блокчейне (3 бесплатно)', 'Anchor on Bitcoin Blockchain (3 Free)'],
-      ['Прозрачные тарифы без скрытых комиссий', 'Transparent Pricing · No Hidden Fees'],
-      ['0 ₽', '$0'],
-      ['290 ₽', '$4.90'],
-      ['1 490 ₽ / мес', '$19 / mo'],
-      ['Попробовать бесплатно', 'Start Free'],
-      ['Оформить релиз', 'Register Single Release'],
-      ['Подключить Студию', 'Activate Studio Pro']
-    ];
-    var lang = localStorage.getItem('hma_lang') || ((navigator.language || '').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en');
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#0f172a;color:#fbbf24;border:1px solid #f59e0b;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.45);';
-    document.body.appendChild(btn);
-    function applyLang(target) {
-      lang = target;
-      localStorage.setItem('hma_lang', lang);
-      btn.textContent = lang === 'ru' ? '🌐 EN' : '🌐 RU';
-      document.querySelectorAll('h1,h2,h3,p,div,span,button,a').forEach(function (node) {
-        if (node === btn || node.children.length > 0) return;
-        var cur = (node.textContent || '').trim();
-        if (!cur) return;
-        if (!node.dataset.hmaRu) {
-          for (var i = 0; i < dict.length; i++) {
-            if (cur === dict[i][0]) { node.dataset.hmaRu = dict[i][0]; node.dataset.hmaEn = dict[i][1]; break; }
-          }
-        }
-        if (node.dataset.hmaRu) node.textContent = lang === 'en' ? node.dataset.hmaEn : node.dataset.hmaRu;
-      });
-    }
-    btn.addEventListener('click', function () { applyLang(lang === 'ru' ? 'en' : 'ru'); });
-    applyLang(lang);
-  })();
+   var enBtn = document.createElement('a');
+  enBtn.href = 'en.html';
+  enBtn.textContent = '🌐 EN';
+  enBtn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#0f172a;color:#fbbf24;border:1px solid #f59e0b;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.45);';
+  document.body.appendChild(enBtn);
+
 
   
 var ft = document.querySelector('footer');
