@@ -122,22 +122,40 @@
     [/^Нет\. Ни один байт/, 'No. Zero bytes of your audio or DAW files are ever uploaded to our servers. Hashing runs 100% locally in your browser.']
   );
 
+  var htmlRx = [
+    [/Автономный рентген исходников в браузере[\s\S]*?на сервер\./, 'Client-side source X-Ray in your browser (DAW projects, MIDI, drafts & manuscript EXIF), immutable Bitcoin blockchain timestamping, and an official A4 Certificate. <strong>0 bytes of your files ever leave your device.</strong>'],
+    [/Архитектура Zero-Knowledge:[\s\S]*?хэш\./, '<strong>Zero-Knowledge Architecture:</strong> archive X-Ray audit and SHA-256 hashing run locally inside your browser. Only an irreversible 64-character hex hash is transmitted.'],
+    [/1[\s\u00A0]*490[\s\u00A0]*₽/, '$19'],
+    [/Удостоверяет существование объекта в неизменном[\s\S]*?OpenTimestamps\.org\./, 'Establishes existence and priority at the stated UTC time under <strong>Berne Convention Art. 5(2)</strong>. Independently verifiable via <strong>.ots</strong> proof on <strong>OpenTimestamps.org</strong>.']
+  ];
 
-  function translate() {     document.querySelectorAll('input[placeholder]').forEach(function (inp) {
+  function translate() {
+    document.querySelectorAll('a[href="en.html"]').forEach(function (a) { a.href = 'index.html'; a.textContent = '🌐 RU'; });
+    document.querySelectorAll('input[placeholder]').forEach(function (inp) {
       if (/E-mail или @Telegram/.test(inp.placeholder)) inp.placeholder = 'Your E-mail or @Telegram for receipt';
       if (/64-значный SHA-256/.test(inp.placeholder)) inp.placeholder = 'Paste 64-character SHA-256 hash...';
     });
-
-    document.querySelectorAll('a[href="en.html"]').forEach(function (a) { a.href = 'index.html'; a.textContent = '🌐 RU'; });
     document.querySelectorAll('h1,h2,h3,p,div,span,button,a,option,summary').forEach(function (el) {
-      if (el.children.length > 0) return;
-      var t = (el.textContent || '').trim();
-      if (!t) return;
-      if (dict[t]) { el.textContent = dict[t]; return; }
-      for (var i = 0; i < rx.length; i++) {
-        if (rx[i][0].test(t)) { el.textContent = rx[i][1]; break; }
+      if (el.children.length === 0) {
+        var t = (el.textContent || '').trim();
+        if (!t) return;
+        if (dict[t]) { el.textContent = dict[t]; return; }
+        for (var i = 0; i < rx.length; i++) {
+          if (rx[i][0].test(t)) { el.textContent = rx[i][1]; return; }
+        }
+      } else if (el.children.length <= 4 && !el.querySelector('input,select,button,img,svg,div,p')) {
+        var h = el.innerHTML;
+        for (var j = 0; j < htmlRx.length; j++) {
+          if (htmlRx[j][0].test(h)) { el.innerHTML = h.replace(htmlRx[j][0], htmlRx[j][1]); break; }
+        }
       }
     });
+    var ft = document.querySelector('footer');
+    if (ft && /Криптографический реестр/.test(ft.textContent || '')) {
+      ft.innerHTML = '© 2027 Human-Made Audio · Cryptographic Copyright Registry · Bot: <a href="https://t.me" target="_blank" style="color:#f59e0b;font-weight:700;text-decoration:none">@humanmade_supportbot</a>';
+    }
   }
   setInterval(translate, 350);
 })();
+
+  
