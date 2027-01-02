@@ -403,13 +403,13 @@
     }).catch(function () {});
   }
 
-  var exHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
+    var exHdr = Array.from(document.querySelectorAll('h1,h2,h3')).find(function (h) {
     return /Примеры верифицированных произведений/i.test(h.textContent || '');
   });
   if (exHdr) {
     exHdr.textContent = 'Примеры верифицированных произведений всех 6 ролей';
-    var exSec = exHdr.closest('section') || exHdr.parentElement;
-    var c1 = exSec ? Array.from(exSec.querySelectorAll('div')).find(function (d) { return /KAIRO — Neon Horizon/.test(d.textContent || '') && d.querySelector('img'); }) : null;
+    var img1 = document.querySelector('img[src*="1.jpg"]');
+    var c1 = img1 ? (img1.closest('[class*="border"]') || img1.parentElement.parentElement) : null;
     var cardsGrid = c1 ? c1.parentElement : null;
     if (cardsGrid && !cardsGrid.querySelector('.hma-extra-role')) {
       [
@@ -433,6 +433,7 @@
       });
     }
   }
+
 
   var ft = document.querySelector('footer');
   if (ft) {
