@@ -282,7 +282,7 @@
         '.law{font-family:sans-serif;font-size:11px;line-height:1.55;color:#4b5563;flex:1}.law b{color:#1d4ed8}' +
         '.seal{width:96px;height:96px;border-radius:50%;border:2.5px solid #0284c7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:sans-serif;font-size:7.5px;font-weight:800;color:#0284c7;flex-shrink:0;padding:4px}' +
         '@media print{body{background:#fff;padding:0}.sheet{border:none;width:100%;max-width:100%;min-height:273mm}}</style></head><body><div class="sheet"><div>' +
-        '<div class="top"><img src="logo-gold.jpg?v=2" class="logo">' +
+        '<div class="top"><img src="logo.jpg?v=1" class="logo">' +
 
         '<div class="reg-hdr">HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY</div><h1>СЕРТИФИКАТ КРИПТОГРАФИЧЕСКОЙ ФИКСАЦИИ ПРИОРИТЕТА</h1>' +
         '<div class="en-sub">Certificate of Authorship Priority &amp; Bitcoin Blockchain Timestamp</div></div>' +
@@ -328,7 +328,7 @@ document.querySelectorAll('img:not([data-keep])').forEach(function (im) {
   document.querySelectorAll('div').forEach(function (el) {
     if (el.children.length === 0 && el.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY' && !el.parentNode.querySelector('.hma-demo-logo')) {
       var im = document.createElement('img');
-      im.src = 'logo-gold.jpg?v=2'; im.className = 'hma-demo-logo';
+      im.src = 'logo.jpg?v=1'; im.className = 'hma-demo-logo';
       im.style.cssText = 'width:62px;height:62px;border-radius:50%;object-fit:cover;margin:0 auto 10px;display:block;border:2px solid #d97706;';
       el.parentNode.insertBefore(im, el);
     }
