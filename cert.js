@@ -311,15 +311,14 @@
       w.document.close();
     }, true);
   }
-    
-         document.querySelectorAll('img').forEach(function (im) {
+      document.querySelectorAll('img').forEach(function (im) {
     var src = im.getAttribute('src') || '';
     if (/(^|\/)4\.jpg(\?|$)/i.test(src)) im.style.display = 'none';
-    if (/(^|\/)[1567]\.jpg(\?|$)/i.test(src) && im.parentElement && !im.parentElement.querySelector('.hma-badge-patch')) {
+    if (/(^|\/)[1567]\.jpg(\?|$)/i.test(src) && im.parentElement && !im.parentElement.querySelector('.hma-vignette')) {
       im.parentElement.style.position = 'relative';
-      var b = el('div', 'position:absolute;right:8px;bottom:8px;background:rgba(11,17,32,0.92);border:1px solid #f59e0b;color:#fbbf24;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;letter-spacing:0.5px;box-shadow:0 2px 10px rgba(0,0,0,0.6);', '✓ VERIFIED HUMAN-MADE');
-      b.className = 'hma-badge-patch';
-      im.parentElement.appendChild(b);
+      var v = el('div', 'position:absolute;inset:0;background:radial-gradient(circle at 92% 92%, #0b1120 0%, rgba(11,17,32,0.96) 24%, rgba(11,17,32,0.45) 42%, transparent 62%);pointer-events:none;border-radius:inherit;', '');
+      v.className = 'hma-vignette';
+      im.parentElement.appendChild(v);
     }
   });
 
@@ -366,4 +365,4 @@
   var clk = document.getElementById('hma-cloak');
   if (clk) clk.remove();
 })();
-     
+
