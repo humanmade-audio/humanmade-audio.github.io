@@ -477,10 +477,7 @@
     }
   });
 
-  var roleBtn4 = Array.from(document.querySelectorAll('button,div')).find(function (b) {
   
-    });
-  }
 
   var ft = document.querySelector('footer');
   if (ft) {
