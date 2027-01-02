@@ -302,7 +302,9 @@
   if (demoCard) {
     demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '22px 20px';
     demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15.5px'; h.style.lineHeight = '1.2'; });
-    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /100% HUMAN-MADE/i.test(d.textContent || '') && d.querySelector('svg'); });
+        var svgs = demoCard.querySelectorAll('svg');
+    var oldSeal = svgs.length ? svgs[svgs.length - 1].parentElement : null;
+
     if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
     if (!demoCard.querySelector('.hma-demo-logo')) {
       var im = document.createElement('img');
