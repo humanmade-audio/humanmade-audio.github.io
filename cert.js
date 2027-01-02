@@ -471,6 +471,16 @@
     });
   }
 
+  Array.from(document.querySelectorAll('div,p,span')).forEach(function (n) {
+    if (n.children.length === 0 && /Инди-лейбл\s*·\s*Живая сессия \+ \.ots/.test(n.textContent || '')) {
+      n.textContent = 'Инди-лейбл · Мультитрек + договор + мастер';
+    }
+  });
+
+  var roleBtn4 = Array.from(document.querySelectorAll('button,div')).find(function (b) {
+  
+    });
+  }
 
   var ft = document.querySelector('footer');
   if (ft) {
