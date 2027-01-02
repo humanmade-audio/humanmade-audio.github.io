@@ -292,16 +292,15 @@
       w.document.close();
     }, true);
   }
-  var demoCard = document.getElementById('cert-preview') || Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length > 3 && /Neon Horizon/i.test(d.textContent || '') && /CRYPTOGRAPHIC REGISTRY/i.test(d.textContent || ''); });
+    var regEl = Array.from(document.querySelectorAll('div')).find(function (d) { return d.children.length === 0 && d.textContent.trim() === 'HUMAN-MADE AUDIO · CRYPTOGRAPHIC REGISTRY'; });
+  var demoCard = regEl ? regEl.parentElement : null;
   if (demoCard) {
-    demoCard.style.cssText += ';max-width:480px!important;margin:0 auto!important;padding:22px 20px!important;aspect-ratio:210/297;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;';
-    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '15px'; h.style.lineHeight = '1.2'; h.style.margin = '4px 0'; });
-    demoCard.querySelectorAll('p,div').forEach(function (el) {
-      if (el.children.length === 0 && el.textContent.trim().length > 40) { el.style.fontSize = '10.5px'; el.style.lineHeight = '1.35'; el.style.margin = '6px 0'; }
-    });
-    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /HUMAN-MADE/i.test(d.textContent || '') && /BLOCKCHAIN/i.test(d.textContent || '') && d.offsetWidth < 150; });
+    demoCard.style.maxWidth = '500px'; demoCard.style.margin = '0 auto'; demoCard.style.padding = '24px 22px';
+    demoCard.querySelectorAll('h1,h2,h3').forEach(function (h) { h.style.fontSize = '16px'; h.style.lineHeight = '1.2'; });
+    var oldSeal = Array.from(demoCard.querySelectorAll('div')).find(function (d) { return /HUMAN-MADE/i.test(d.textContent || '') && /BLOCKCHAIN/i.test(d.textContent || '') && d.offsetWidth > 0 && d.offsetWidth < 150; });
     if (oldSeal) oldSeal.outerHTML = SEAL_HMA;
   }
+
 
 
   
